@@ -31,6 +31,10 @@ YEARS_BEFORE, YEARS_AFTER = 3, 1
 HALF_LIFE_BEFORE, HALF_LIFE_AFTER = 540, 270
 TOURNAMENT_WEIGHT = 3.0
 BUCKETS = [1, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8]
+# Cards for batters who usually bat in the top six share one position effect, so an
+# opener or a No. 3 is not credited for the slot over a No. 4 or 5. It predicts the
+# next World Cup better than the slot's own effect. No. 7 and below keep theirs.
+TOP_ORDER_BUCKETS = [1, 2, 3, 4, 5]
 
 # z-score to rating: 80 is a typical World Cup top-seven batter or frontline bowler.
 CURVE_Z = [-9, -4, -3, -2, -1, 0, 1, 2, 3, 4]
@@ -184,7 +188,8 @@ def fit_edition(balls, appearances, edition, start, end, best):
         history = seen[seen["player"] == player]
         lo, hi, middle = position_range(history["list_pos"].clip(upper=11).to_numpy(), history["w"].to_numpy())
         bucket = BUCKETS[int(round(middle)) - 1]
-        bat = {t: design.effect(coef[t], "batter", player) + design.effect(coef[t], "bat_team", team) + design.effect(coef[t], "bucket", bucket) for t in BAT_TARGETS}
+        slot = TOP_ORDER_BUCKETS if bucket in TOP_ORDER_BUCKETS else [bucket]
+        bat = {t: design.effect(coef[t], "batter", player) + design.effect(coef[t], "bat_team", team) + np.mean([design.effect(coef[t], "bucket", b) for b in slot]) for t in BAT_TARGETS}
         bowl = {t: design.effect(coef[t], "bowler", player) + design.effect(coef[t], "bowl_team", team) for t in BOWL_TARGETS}
         cards.append(
             {
