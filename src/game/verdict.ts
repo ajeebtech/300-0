@@ -3,11 +3,11 @@ import { BOWLERS_NEEDED } from "./team";
 
 export type Department = "bat" | "pow" | "bwl";
 
-export const PASS: Record<Department, number> = { bat: 88, pow: 89, bwl: 89 };
+export const PASS: Record<Department, number> = { bat: 85.5, pow: 88, bwl: 88 };
 const STEPS: Record<Department, number[]> = {
-  bat: [91, 88, 86, 84, 81],
-  pow: [92, 89, 87, 85, 82],
-  bwl: [92, 89, 87, 85, 82],
+  bat: [87, 85.5, 84.5, 83.5, 82],
+  pow: [89, 88, 86.5, 85.5, 83.5],
+  bwl: [89, 88, 86, 85, 82.5],
 };
 const GRADES = [
   ["LEGENDARY", "#FFD23F"],
@@ -63,7 +63,7 @@ export function dressingRoom(chase: Chase) {
   const short = (["bat", "pow", "bwl"] as const).filter((d) => ratings[d] < PASS[d]);
   const leaders = !ratings.keeper && !ratings.captain ? " Going in without a keeper or a captain cost a little more." : !ratings.keeper ? " Going in without a keeper cost a little more." : !ratings.captain ? " Going in without a captain cost a little more." : "";
   if (!short.length)
-    return "This side had everything and still fell short. Nine times in ten that XI gets home, and tonight was the tenth." + leaders;
+    return "No department let this side down, and it still fell short. Three hundred wants at least two of them legendary." + leaders;
   const line = {
     bat: "The top seven did not stay in long enough. A chase this size needs batters who are still there in the fifteenth over.",
     pow: "Not enough hitting. Fifteen an over needs the rope cleared every few balls, and too many of this XI deal in ones and twos.",
