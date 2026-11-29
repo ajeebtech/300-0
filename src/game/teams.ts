@@ -1,0 +1,30 @@
+/** Primary and secondary kit colours, used for the squad card and the wash behind a drafted player. */
+export const TEAM_COLOURS: Record<string, [string, string]> = {
+  AFG: ["#1f6fd0", "#d32011"],
+  AUS: ["#f4c430", "#0b6b3a"],
+  BAN: ["#0d8a55", "#e4002b"],
+  CAN: ["#e4002b", "#f4f1e8"],
+  ENG: ["#3f7fe0", "#cf142b"],
+  HKG: ["#de2910", "#f4f1e8"],
+  IND: ["#3b8bff", "#ff9933"],
+  IRE: ["#2fb36a", "#f4f1e8"],
+  ITA: ["#2f7fdc", "#f4f1e8"],
+  KEN: ["#2aa567", "#bb0000"],
+  NAM: ["#2f6fdc", "#d21034"],
+  NEP: ["#dc143c", "#2f5fd0"],
+  NED: ["#ff7a1a", "#1f4fa8"],
+  NZ: ["#c9d1d9", "#101418"],
+  OMA: ["#db161b", "#1f8a4c"],
+  PAK: ["#2aa567", "#f4f1e8"],
+  PNG: ["#f2c230", "#ce1126"],
+  SCO: ["#4f6fe0", "#f4f1e8"],
+  SA: ["#2fa86a", "#ffb81c"],
+  SL: ["#3f6fe0", "#f4c430"],
+  UGA: ["#fcdc04", "#d90000"],
+  UAE: ["#b0b7c3", "#c8102e"],
+  USA: ["#4a6fe0", "#b22234"],
+  WI: ["#a8324e", "#f4c430"],
+  ZIM: ["#e03c31", "#ffd200"],
+};
+
+export const teamColours = (code: string) => TEAM_COLOURS[code] ?? ["#2aa567", "#f4f1e8"];
