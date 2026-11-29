@@ -1,0 +1,153 @@
+{
+ "context": [
+  {
+   "target": "runs_bat",
+   "metric": "mse",
+   "model": 2.42155,
+   "mean_only": 2.48819,
+   "gain_pct": 2.68
+  },
+  {
+   "target": "out_striker",
+   "metric": "logloss",
+   "model": 0.2187,
+   "mean_only": 0.21874,
+   "gain_pct": 0.02
+  },
+  {
+   "target": "six",
+   "metric": "logloss",
+   "model": 0.1763,
+   "mean_only": 0.18223,
+   "gain_pct": 3.25
+  },
+  {
+   "target": "conceded",
+   "metric": "mse",
+   "model": 2.3581,
+   "mean_only": 2.41985,
+   "gain_pct": 2.55
+  },
+  {
+   "target": "bowler_wicket",
+   "metric": "logloss",
+   "model": 0.20323,
+   "mean_only": 0.20585,
+   "gain_pct": 1.28
+  }
+ ],
+ "validation": {
+  "runs_bat": {
+   "100": 0.3433,
+   "200": 0.4275,
+   "400": 0.4366,
+   "800": 0.4057,
+   "1600": 0.3676,
+   "3200": 0.3382
+  },
+  "out_striker": {
+   "100": 0.2675,
+   "200": 0.3668,
+   "400": 0.4057,
+   "800": 0.4094,
+   "1600": 0.4002,
+   "3200": 0.3901
+  },
+  "six": {
+   "100": 0.1953,
+   "200": 0.289,
+   "400": 0.2987,
+   "800": 0.2631,
+   "1600": 0.2191,
+   "3200": 0.185
+  },
+  "conceded": {
+   "100": 0.3167,
+   "200": 0.4044,
+   "400": 0.4168,
+   "800": 0.3881,
+   "1600": 0.3512,
+   "3200": 0.3224
+  },
+  "bowler_wicket": {
+   "100": -0.1042,
+   "200": -0.0037,
+   "400": 0.0342,
+   "800": 0.0357,
+   "1600": 0.0239,
+   "3200": 0.0119
+  }
+ },
+ "penalties": {
+  "runs_bat": 400,
+  "out_striker": 800,
+  "six": 400,
+  "conceded": 400,
+  "bowler_wicket": 800
+ },
+ "means": {
+  "runs_bat": 1.256202941573337,
+  "out_striker": 0.0549939279449467,
+  "six": 0.04893266765618675,
+  "conceded": 1.2587133641900377,
+  "bowler_wicket": 0.05120072260031692
+ },
+ "matches": {
+  "all": 3657,
+  "fitted": 1671,
+  "deliveries": 383061
+ },
+ "records": {
+  "totals": [
+   {
+    "runs": 260,
+    "wickets": 6,
+    "team": "Sri Lanka",
+    "against": "Kenya",
+    "year": 2007,
+    "overs": "20.0"
+   },
+   {
+    "runs": 256,
+    "wickets": 4,
+    "team": "India",
+    "against": "Zimbabwe",
+    "year": 2026,
+    "overs": "20.0"
+   },
+   {
+    "runs": 255,
+    "wickets": 5,
+    "team": "India",
+    "against": "New Zealand",
+    "year": 2026,
+    "overs": "20.0"
+   }
+  ],
+  "chase": {
+   "runs": 230,
+   "wickets": 8,
+   "team": "England",
+   "against": "South Africa",
+   "year": 2016,
+   "overs": "19.4"
+  }
+ },
+ "counts": {
+  "squads": 144,
+  "cards": 1903,
+  "nations": 24,
+  "editions": [
+   2007,
+   2009,
+   2010,
+   2012,
+   2014,
+   2016,
+   2021,
+   2022,
+   2024,
+   2026
+  ]
+ }
+}

@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import squadsJson from "../data/squads.json";
+import { buildFeed } from "./feed";
+import { BALLS, simulate, TARGET } from "./sim";
+import { openSlots, teamRatings } from "./team";
+import type { Pick, Squad, XI } from "./types";
+
+const squads = squadsJson as unknown as Squad[];
+
+const card = (overrides: Partial<Pick>): Pick => ({
+  id: "x", n: "X", r: [1, 11], b: 80, p: 80, bl: 6, role: "bat", team: "T", code: "T", year: 2024,
+  cup: { m: 1, runs: 0, balls: 0, wkts: 0, econ: null },
+  ...overrides,
+});
+
+const squadXi = (id: string): Pick[] => {
+  const squad = squads.find((s) => s.id === id)!;
+  return squad.players.slice(0, 11).map((p) => ({ ...p, team: squad.team, code: squad.code, year: squad.year }));
+};
+
+test("batting counts the top seven as placed and docks a side with no keeper or captain", () => {
+  const xi: XI = [...Array(7).fill(card({ b: 90 })), ...Array(4).fill(card({ b: 20, bl: 85 }))];
+  assert.equal(teamRatings(xi).bat, 89);
+  xi[0] = card({ b: 90, wk: true, cap: true });
+  assert.equal(teamRatings(xi).bat, 90);
+});
+
+test("power is the best seven and bowling the best four anywhere in the XI", () => {
+  const xi: XI = [...Array(4).fill(card({ p: 60 })), ...Array(7).fill(card({ p: 90, bl: 70 }))];
+  xi[0] = card({ p: 60, bl: 90 });
+  const ratings = teamRatings(xi);
+  assert.equal(ratings.pow, 90);
+  assert.equal(ratings.bwl, 75);
+  assert.equal(ratings.bowlers, 8);
+});
+
+test("a player can only take an empty slot inside his range", () => {
+  const xi: XI = Array(11).fill(null);
+  xi[3] = card({});
+  assert.deepEqual(openSlots({ r: [3, 5] }, xi), [3, 5]);
+});
+
+test("the same seed replays the same chase", () => {
+  const xi = squadXi("ind2024");
+  assert.deepEqual(simulate(xi, 42), simulate(xi, 42));
+  assert.notDeepEqual(simulate(xi, 42).balls, simulate(xi, 43).balls);
+});
+
+test("every chase obeys the laws of the innings", () => {
+  for (const squad of squads) {
+    if (squad.players.length < 11) continue;
+    const xi = squadXi(squad.id);
+    const chase = simulate(xi, squad.year * 31 + squad.players.length);
+    assert.ok(chase.legal <= BALLS && chase.wickets <= 10);
+    assert.equal(chase.won, chase.score >= TARGET);
+    assert.ok(chase.won || chase.legal === BALLS || chase.wickets === 10);
+    assert.equal(chase.card.reduce((sum, c) => sum + c.runs, 0) + chase.extras, chase.score);
+    assert.equal(chase.card.reduce((sum, c) => sum + c.balls, 0), chase.legal);
+    assert.equal(buildFeed(chase, xi).filter((item) => item.kind === "wicket").length, chase.wickets);
+  }
+});
+
+test("a stronger XI scores more on average", () => {
+  const average = (level: number) => {
+    const xi = Array.from({ length: 11 }, (_, i) => card({ b: i < 7 ? level : 45, p: i < 7 ? level : 62, bl: i < 7 ? 6 : level, wk: i === 0, cap: i === 0 }));
+    return Array.from({ length: 300 }, (_, seed) => simulate(xi, seed).score).reduce((a, b) => a + b, 0) / 300;
+  };
+  assert.ok(average(80) < average(86));
+  assert.ok(average(86) < average(92));
+});
+
+test("every squad card is drawable", () => {
+  for (const squad of squads) {
+    assert.ok(squad.players.length >= 11, squad.id);
+    assert.ok(squad.players.some((p) => p.wk), `${squad.id} has no keeper`);
+    assert.ok(squad.players.some((p) => p.cap), `${squad.id} has no captain`);
+    for (const p of squad.players) {
+      assert.ok(p.r[0] >= 1 && p.r[1] <= 11 && p.r[1] - p.r[0] >= 2, `${p.n} range`);
+      for (const rating of [p.b, p.p, p.bl]) assert.ok(rating >= 1 && rating <= 99, `${p.n} rating`);
+    }
+  }
+});
