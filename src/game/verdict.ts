@@ -80,6 +80,6 @@ export function shareText(chase: Chase, names: string[]) {
     `THE CHASE 300 · ${headline(chase).title}`,
     `${chase.score}/${chase.wickets} chasing 300 · ${margin(chase)}`,
     `Top scorer: ${best.n} ${best.runs} (${best.balls})`,
-    `BAT ${chase.ratings.bat.toFixed(1)} · POW ${chase.ratings.pow.toFixed(1)} · BWL ${chase.ratings.bwl.toFixed(1)}`,
+    `BAT ${grade("bat", chase.ratings.bat).label} · POW ${grade("pow", chase.ratings.pow).label} · BWL ${grade("bwl", chase.ratings.bwl).label}`,
   ].join("\n");
 }

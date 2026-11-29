@@ -6,6 +6,7 @@ import { Result } from "./components/Result";
 import { Stadium } from "./components/Stadium";
 import { newSeed } from "./game/rng";
 import { simulate, type Chase } from "./game/sim";
+import { setSound, soundOn } from "./game/sound";
 import { recordChase } from "./game/storage";
 import type { Difficulty, Pick } from "./game/types";
 
@@ -18,6 +19,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [difficulty, setDifficulty] = useState<Difficulty>("classic");
   const [night, setNight] = useState(() => localStorage.getItem("chase300.night") === "1");
+  const [sound, setSoundState] = useState(soundOn);
 
   useEffect(() => {
     localStorage.setItem("chase300.night", night ? "1" : "0");
@@ -43,6 +45,19 @@ export function App() {
         </button>
         <div className="topbar-actions">
           {screen.name !== "home" && <span className="chip">{difficulty}</span>}
+          <button
+            className="icon-button"
+            onClick={() => {
+              setSound(!sound);
+              setSoundState(!sound);
+            }}
+            aria-label={sound ? "Mute sound" : "Turn sound on"}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" />
+              {sound ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 6 6M22 9l-6 6" />}
+            </svg>
+          </button>
           <button className="icon-button" onClick={() => setNight(!night)} aria-label={night ? "Switch to daylight" : "Switch to floodlights"}>
             {night ? (
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

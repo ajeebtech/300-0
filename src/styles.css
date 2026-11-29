@@ -617,13 +617,83 @@ p {
   color: var(--gold);
 }
 
+.slots.placing .slot:not(.target) {
+  opacity: 0.38;
+}
+
+.slot {
+  transition: opacity 0.2s, background-color 0.15s;
+}
+
 .slot.target {
-  background: rgba(233, 185, 73, 0.16);
-  box-shadow: inset 0 0 0 1px var(--gold);
+  cursor: pointer;
+  background: linear-gradient(90deg, rgba(233, 185, 73, 0.22), rgba(233, 185, 73, 0.05) 55%, transparent 85%);
+}
+
+.slot.target::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--gold);
+  animation: target-pulse 1.4s ease-in-out infinite;
+}
+
+.slot.target:hover,
+.slot.target:focus-visible {
+  outline: none;
+  background: linear-gradient(90deg, rgba(233, 185, 73, 0.4), rgba(233, 185, 73, 0.12) 65%, transparent 95%);
 }
 
 .slot.target .no {
   color: var(--gold);
+}
+
+.slot .ghost-name {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--display);
+  font-size: 15px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--gold);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.slot .ghost-cta {
+  position: relative;
+  font-family: var(--condensed);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.55;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.slot.target:hover .ghost-name,
+.slot.target:focus-visible .ghost-name {
+  opacity: 1;
+}
+
+.slot.target:hover .ghost-cta,
+.slot.target:focus-visible .ghost-cta {
+  opacity: 1;
+  transform: translateX(-3px);
+}
+
+@keyframes target-pulse {
+  50% {
+    opacity: 0.35;
+  }
 }
 
 .slot .wash {
@@ -654,6 +724,27 @@ p {
   overflow: hidden;
   text-overflow: ellipsis;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.slot .name:has(+ .cap-badge) {
+  flex: 0 1 auto;
+}
+
+.slot .cap-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto 0 -2px;
+  border-radius: 50%;
+  background: var(--legend);
+  color: #0b1530;
+  font-family: var(--display);
+  font-size: 11px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 .slot .origin {
@@ -763,30 +854,123 @@ p {
   letter-spacing: 0.3em;
 }
 
+@property --team {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2aa567;
+}
+
 .landing {
   position: relative;
   height: 150px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   border-radius: 14px;
-  background: var(--panel);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--team) 20%, #04060a);
+  border: 2px solid var(--team);
   overflow: hidden;
+  transition: --team var(--tick) linear, box-shadow 0.35s ease;
+}
+
+.landing .flags {
+  position: absolute;
+  inset: 0;
+  opacity: 0.62;
+  filter: blur(0.6px) saturate(0.9);
+}
+
+.landing .flag {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.landing .flag.in {
+  animation: flag-in var(--tick) ease-out both;
+}
+
+.landing .glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(42% 60% at 50% 50%, rgba(4, 6, 14, 0.62), rgba(4, 6, 14, 0.12) 85%);
 }
 
 .landing small {
+  position: relative;
   display: block;
   font-family: var(--condensed);
   font-size: 10px;
   letter-spacing: 0.4em;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.reel {
+  position: relative;
+  width: 100%;
+  height: 86px;
+  overflow: hidden;
+}
+
+.reel-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.reel-item.in {
+  animation: reel-in var(--tick) cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+.reel-item.out {
+  animation: reel-out calc(var(--tick) * 0.6) cubic-bezier(0.5, 0, 0.8, 0.4) both;
 }
 
 .landing .mark {
   font-size: 38px;
   line-height: 1.05;
-  margin-top: 6px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+.landing.landed {
+  animation: land 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--team) 60%, transparent);
+}
+
+.landing.landed .mark {
+  color: #fff;
+}
+
+@keyframes flag-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes reel-in {
+  from {
+    opacity: 0;
+    transform: translateY(65%);
+  }
+}
+
+@keyframes reel-out {
+  to {
+    opacity: 0;
+    transform: translateY(-65%);
+  }
+}
+
+@keyframes land {
+  40% {
+    transform: scale(1.035);
+  }
 }
 
 .year-pill {
@@ -805,11 +989,32 @@ p {
 .squad {
   position: relative;
   border-radius: 14px;
-  background: var(--panel);
+  background: color-mix(in srgb, var(--team, #2aa567) 20%, #04060a);
   border: 2px solid var(--team, #2aa567);
   padding: 0 18px 18px;
   overflow: hidden;
-  animation: rise 0.28s ease-out;
+  animation: unfold 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(0 0 calc(100% - 150px) 0 round 14px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 14px);
+  }
+}
+
+.squad .player {
+  animation: row-in 0.35s ease-out both;
+  animation-delay: calc(var(--i, 0) * 28ms + 120ms);
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 @keyframes rise {
@@ -817,12 +1022,24 @@ p {
   to { opacity: 1; transform: none; }
 }
 
+.squad .flagback {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 340px;
+  background-size: cover;
+  background-position: center 30%;
+  opacity: 0.34;
+  filter: blur(1.2px) saturate(0.85);
+  -webkit-mask-image: linear-gradient(#000 0%, #000 30%, rgba(0, 0, 0, 0.45) 62%, transparent 95%);
+  mask-image: linear-gradient(#000 0%, #000 30%, rgba(0, 0, 0, 0.45) 62%, transparent 95%);
+  pointer-events: none;
+}
+
 .squad .glow {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 190px;
-  background: radial-gradient(70% 100% at 50% 0%, var(--team, #2aa567), transparent 72%);
-  opacity: 0.3;
+  height: 260px;
+  background: radial-gradient(72% 40% at 50% 26%, rgba(4, 6, 14, 0.7), rgba(4, 6, 14, 0) 72%);
   pointer-events: none;
 }
 
@@ -836,6 +1053,7 @@ p {
   font-size: 40px;
   line-height: 0.95;
   color: var(--team-ink, #2aa567);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6);
 }
 
 .squad header p {
@@ -879,8 +1097,8 @@ p {
   padding: 8px 12px 8px 12px;
   border-radius: 8px;
   text-align: left;
-  background: rgba(6, 8, 10, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: color-mix(in srgb, var(--team, #2aa567) 9%, rgba(4, 6, 8, 0.88));
+  border: 1px solid color-mix(in srgb, var(--team, #2aa567) 30%, rgba(255, 255, 255, 0.16));
   border-left: 3px solid var(--edge, var(--green));
   transition: opacity 0.2s, border-color 0.15s;
 }
@@ -891,8 +1109,13 @@ p {
 }
 
 .player.dim {
-  opacity: 0.17;
   pointer-events: none;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.player.dim > * {
+  opacity: 0.22;
+  transition: opacity 0.2s;
 }
 
 .player.taken {
@@ -1508,23 +1731,12 @@ p {
 
 .grade b {
   display: block;
+  margin-top: 2px;
   font-family: var(--display);
   font-weight: 400;
-  font-size: 30px;
-  line-height: 1.1;
-}
-
-.grade span {
-  font-family: var(--condensed);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  font-size: 12px;
-}
-
-.grade p {
-  font-size: 11px;
-  color: var(--faint);
-  margin-top: 4px;
+  font-size: 26px;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
 }
 
 .after {

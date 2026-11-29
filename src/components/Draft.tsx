@@ -4,6 +4,7 @@ import { openSlots, teamRatings } from "../game/team";
 import { FLAGS } from "../game/flags";
 import { teamColours } from "../game/teams";
 import type { Difficulty, Pick, Player, Squad, XI } from "../game/types";
+import { land, tick } from "../game/sound";
 import { ratingClass } from "../game/verdict";
 
 const squads = squadsJson as unknown as Squad[];
@@ -12,11 +13,22 @@ const ROLE_LABEL = { bat: "Batter", ar: "All-rounder", bowl: "Bowler" };
 const ROLE_SHORT = { bat: "BAT", ar: "AR", bowl: "BWL" };
 const ROLE_EDGE = { bat: "var(--green)", ar: "var(--orange)", bowl: "var(--blue)" };
 const REROLLS = { classic: 2, expert: 0 };
+const TICKS = 16;
+const LAND_HOLD = 700;
+const TICK_DELAYS = Array.from({ length: TICKS }, (_, i) => Math.round(50 + 310 * (i / (TICKS - 1)) ** 2.4));
+
+interface Reel {
+  now: Squad;
+  prev: Squad | null;
+  tick: number;
+  ms: number;
+  landed: boolean;
+}
 
 export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficulty: Difficulty; onSimulate: (xi: Pick[]) => void; onHome: () => void; onRestart: () => void }) {
   const [xi, setXi] = useState<XI>(() => Array(11).fill(null));
   const [squad, setSquad] = useState<Squad | null>(null);
-  const [landing, setLanding] = useState<Squad | null>(null);
+  const [reel, setReel] = useState<Reel | null>(null);
   const [pending, setPending] = useState<Player | null>(null);
   const [rerolls, setRerolls] = useState(REROLLS[difficulty]);
   const timer = useRef<number>();
@@ -26,24 +38,40 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
   const available = (player: Player) => !gone.has(person(player)) && openSlots(player, xi).length > 0;
   const ratings = teamRatings(xi);
 
-  useEffect(() => () => window.clearInterval(timer.current), []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const spin = () => {
     const pool = squads.filter((s) => s !== squad && s.players.some(available));
     const target = pool[Math.floor(Math.random() * pool.length)];
+    const other = (not: Squad) => {
+      const rest = squads.filter((s) => s.team !== not.team && s.team !== target.team);
+      return rest[Math.floor(Math.random() * rest.length)];
+    };
+    window.clearTimeout(timer.current);
     setSquad(null);
     setPending(null);
-    let ticks = 0;
-    setLanding(squads[Math.floor(Math.random() * squads.length)]);
-    timer.current = window.setInterval(() => {
-      ticks += 1;
-      if (ticks < 16) return setLanding(squads[Math.floor(Math.random() * squads.length)]);
-      setLanding(target);
-      if (ticks < 22) return;
-      window.clearInterval(timer.current);
-      setLanding(null);
-      setSquad(target);
-    }, 75);
+    let current = other(target);
+    setReel({ now: current, prev: null, tick: 0, ms: TICK_DELAYS[0], landed: false });
+    tick(0);
+    const step = (i: number) => {
+      timer.current = window.setTimeout(
+        () => {
+          if (i === TICKS) {
+            setReel(null);
+            setSquad(target);
+            return;
+          }
+          const next = i === TICKS - 1 ? target : other(current);
+          setReel({ now: next, prev: current, tick: i + 1, ms: Math.min(TICK_DELAYS[i], 340), landed: i === TICKS - 1 });
+          current = next;
+          if (i === TICKS - 1) land();
+          else tick(i + 1);
+          step(i + 1);
+        },
+        i === TICKS ? LAND_HOLD : TICK_DELAYS[i],
+      );
+    };
+    step(0);
   };
 
   const place = (player: Player, slot: number) => {
@@ -65,7 +93,7 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
             <b className={picked === 11 ? "full" : ""}>{picked}</b>/11
           </span>
         </div>
-        <div className="slots">
+        <div className={`slots${pending ? " placing" : ""}`}>
           {xi.map((player, i) => {
             const target = targets.includes(i + 1);
             return (
@@ -76,11 +104,22 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
                 onClick={() => pending && place(pending, i + 1)}
                 aria-label={player ? `Number ${i + 1}: ${player.n}` : `Number ${i + 1}, empty`}
               >
-                {player && <span className="wash" style={{ backgroundImage: `url(${FLAGS[player.code]})` }} />}
+                {player && <span className="wash" style={{ backgroundImage: `url("${FLAGS[player.code]}")` }} />}
                 <span className="no">{i + 1}</span>
+                {target && pending && (
+                  <>
+                    <span className="ghost-name">{pending.n}</span>
+                    <span className="ghost-cta">Place here →</span>
+                  </>
+                )}
                 {player && (
                   <>
                     <span className="name">{player.n}</span>
+                    {player.cap && (
+                      <span className="cap-badge" title="Captain">
+                        C
+                      </span>
+                    )}
                     <span className="origin">
                       {player.code} <i>{player.year}</i>
                     </span>
@@ -115,16 +154,33 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
       </section>
 
       <section className="pool">
-        {landing && (
-          <div className="landing" aria-live="polite">
-            <div>
-              <small>LANDING ON…</small>
-              <div className="mark">{landing.team}</div>
-              <span className="year-pill">{landing.year}</span>
+        {reel && (
+          <div
+            className={`landing${reel.landed ? " landed" : ""}`}
+            aria-live="polite"
+            style={{ "--team": teamColours(reel.now.code)[0], "--tick": `${reel.ms}ms` } as React.CSSProperties}
+          >
+            <div className="flags">
+              {reel.prev && <div className="flag" style={{ backgroundImage: `url("${FLAGS[reel.prev.code]}")` }} />}
+              <div key={`flag-${reel.tick}`} className="flag in" style={{ backgroundImage: `url("${FLAGS[reel.now.code]}")` }} />
+            </div>
+            <div className="glow" />
+            <small>{reel.landed ? "LANDED ON" : "LANDING ON…"}</small>
+            <div className="reel">
+              {reel.prev && (
+                <div key={`out-${reel.tick}`} className="reel-item out" aria-hidden="true">
+                  <div className="mark">{reel.prev.team}</div>
+                  <span className="year-pill">{reel.prev.year}</span>
+                </div>
+              )}
+              <div key={`in-${reel.tick}`} className="reel-item in">
+                <div className="mark">{reel.now.team}</div>
+                <span className="year-pill">{reel.now.year}</span>
+              </div>
             </div>
           </div>
         )}
-        {!landing && !squad && picked < 11 && (
+        {!reel && !squad && picked < 11 && (
           <>
             <button className="cta spin" onClick={spin}>
               Spin
@@ -132,9 +188,10 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
             <p className="hint">{picked === 0 ? "Spin for a World Cup squad, then take one player from it." : `${11 - picked} to go. Each spin is one pick.`}</p>
           </>
         )}
-        {!landing && !squad && picked === 11 && <p className="hint">Your XI is set. No undos from here.</p>}
+        {!reel && !squad && picked === 11 && <p className="hint">Your XI is set. No undos from here.</p>}
         {squad && (
           <div className="squad" style={{ "--team": primary, "--team-ink": primary === "#101418" ? secondary : primary } as React.CSSProperties}>
+            <div className="flagback" style={{ backgroundImage: `url("${FLAGS[squad.code]}")` }} />
             <div className="glow" />
             {!expert && (
               <button className="reroll" disabled={rerolls === 0} onClick={() => (setRerolls(rerolls - 1), spin())}>
@@ -151,16 +208,20 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
               )}
             </header>
             <div className="players">
-              {squad.players.map((player) => {
+              {squad.players.map((player, i) => {
                 const open = available(player);
                 const isPending = pending?.id === player.id;
                 return (
                   <button
                     key={player.id}
                     className={`player${isPending ? " pending" : ""}${pending && !isPending ? " dim" : ""}${open ? "" : " taken"}`}
-                    style={{ "--edge": player.wk ? "var(--pink)" : ROLE_EDGE[player.role] } as React.CSSProperties}
+                    style={{ "--edge": player.wk ? "var(--pink)" : ROLE_EDGE[player.role], "--i": i } as React.CSSProperties}
                     disabled={!open}
-                    onClick={() => setPending(player)}
+                    onClick={() => {
+                      const slots = openSlots(player, xi);
+                      if (slots.length === 1) place(player, slots[0]);
+                      else setPending(player);
+                    }}
                   >
                     <span className="who">
                       <b>{player.n}</b>

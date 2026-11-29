@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BALLS, overs, TARGET, type Chase } from "../game/sim";
 import type { Pick } from "../game/types";
-import { dressingRoom, grade, headline, margin, PASS, shareText } from "../game/verdict";
+import { dressingRoom, grade, headline, margin, shareText } from "../game/verdict";
 
 export function Result({ xi, chase, onAgain, onHome }: { xi: Pick[]; chase: Chase; onAgain: () => void; onHome: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -132,20 +132,16 @@ export function Result({ xi, chase, onAgain, onHome }: { xi: Pick[]; chase: Chas
         <div className="grades">
           {(
             [
-              ["bat", "BATTING", "Top seven as placed"],
-              ["pow", "POWER", "Seven biggest hitters"],
-              ["bwl", "BOWLERS", "Four best bowlers"],
+              ["bat", "BATTING"],
+              ["pow", "POWER"],
+              ["bwl", "BOWLERS"],
             ] as const
-          ).map(([key, label, note]) => {
+          ).map(([key, label]) => {
             const result = grade(key, chase.ratings[key]);
             return (
               <div className="grade" key={key}>
                 <small>{label}</small>
-                <b style={{ color: result.colour }}>{chase.ratings[key].toFixed(1)}</b>
-                <span style={{ color: result.colour }}>{result.label}</span>
-                <p>
-                  {note} · a 300 side has {PASS[key]}+
-                </p>
+                <b style={{ color: result.colour }}>{result.label}</b>
               </div>
             );
           })}
