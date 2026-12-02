@@ -40,6 +40,9 @@ TOP_ORDER_BUCKETS = [1, 2, 3, 4, 5]
 CURVE_Z = [-9, -4, -3, -2, -1, 0, 1, 2, 3, 4]
 CURVE_RATING = [10, 34, 47, 62, 73, 80, 85.5, 91, 96, 99]
 BOWLER_MIN = 70
+# The side that won the final played its best cricket when it mattered most, so its
+# cards get a small lift: BAT and POW for everyone, BWL for anyone who bowled regularly.
+CHAMPION_BONUS = 2
 
 TEAM_CODES = {
     "Afghanistan": "AFG", "Australia": "AUS", "Bangladesh": "BAN", "Canada": "CAN", "England": "ENG",
@@ -239,19 +242,25 @@ def rate(cards, means):
 def export(cards, innings, report):
     """Write the squads the game drafts from, plus the numbers its ratings page quotes."""
     meta = json.loads((HERE / "squad_meta.json").read_text())
+    cups = innings[innings["edition"] > 0]
+    finals = cups[cups["date"] == cups.groupby("edition")["date"].transform("max")]
+    champions = finals.groupby("edition")["winner"].first().to_dict()
     squads = []
     for (edition, team), side in cards.groupby(["edition", "team"]):
         listed = meta[str(edition)][team]
         keepers = {p for p in side["player"] if listed[p]["wk"] or (listed[p]["wk"] is None and side.set_index("player").at[p, "kept"])}
         if not keepers:
             keepers = set(side.loc[side["kept"], "player"])
+        champion = champions.get(edition) == team
+        bonus = CHAMPION_BONUS if champion else 0
         players = []
         for card in side.sort_values("position").itertuples():
             bowler = card.bwl >= BOWLER_MIN
             role = ("ar" if card.lo <= 7 else "bowl") if bowler else ("bowl" if card.lo >= 8 and card.overs_per_match >= 1 else "bat")
             player = {
                 "id": f"{edition}-{card.player}", "n": listed[card.player]["name"], "r": [card.lo, card.hi],
-                "b": card.bat, "p": card.pow, "bl": card.bwl, "role": role,
+                "b": min(99, card.bat + bonus), "p": min(99, card.pow + bonus),
+                "bl": min(99, card.bwl + (bonus if card.overs_per_match >= 1 else 0)), "role": role,
                 "cup": {
                     "m": card.games, "runs": card.cup_runs, "balls": card.cup_balls, "wkts": card.cup_wickets,
                     "econ": round(6 * card.cup_conceded / card.cup_bowled, 2) if card.cup_bowled else None,
@@ -262,7 +271,10 @@ def export(cards, innings, report):
             if listed[card.player]["c"]:
                 player["cap"] = True
             players.append(player)
-        squads.append({"id": f"{TEAM_CODES[team].lower()}{edition}", "team": team, "code": TEAM_CODES[team], "year": int(edition), "players": players})
+        squad = {"id": f"{TEAM_CODES[team].lower()}{edition}", "team": team, "code": TEAM_CODES[team], "year": int(edition), "players": players}
+        if champion:
+            squad["champion"] = True
+        squads.append(squad)
 
     cups = innings[(innings["edition"] > 0)]
     totals = cups.sort_values("runs", ascending=False).head(3)

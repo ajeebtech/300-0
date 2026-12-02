@@ -201,6 +201,14 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
             <header>
               <div className="mark">{squad.team}</div>
               <span className="year-pill">{squad.year}</span>
+              {squad.champion && (
+                <span className="champ">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h3V3Zm12 4v3a2 2 0 0 0 1-1.7V7h-1ZM5 7v1.3A2 2 0 0 0 6 10V7H5Z" />
+                  </svg>
+                  World champions
+                </span>
+              )}
               {expert && (
                 <p>
                   {squad.players.length} players · pick on instinct

@@ -1056,6 +1056,24 @@ p {
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6);
 }
 
+.squad header .champ {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0 0 8px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffe38a, var(--gold) 60%, var(--gold-deep));
+  color: #2a1d04;
+  font-family: var(--condensed);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 0 14px rgba(233, 185, 73, 0.55);
+  vertical-align: top;
+}
+
 .squad header p {
   font-size: 10px;
   color: var(--faint);
@@ -1682,6 +1700,245 @@ p {
 
 .margin.won {
   background: var(--gold);
+}
+
+/* ---------- stadium scoreboard ---------- */
+
+.scoreboard {
+  position: relative;
+  margin-top: 64px;
+  padding: 0 14px;
+}
+
+.rig {
+  position: relative;
+  margin: 0 6px;
+}
+
+.rig .pole {
+  position: absolute;
+  bottom: 100%;
+  width: 4px;
+  height: 58px;
+  background: linear-gradient(90deg, #6d7891, #c9d0de 45%, #59637a);
+  border-radius: 2px 2px 0 0;
+}
+
+.rig .pole::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4c4, #d6a63a 60%, #7a5a14);
+}
+
+.rig .pole.p0 { left: 9%; }
+.rig .pole.p1 { left: calc(50% - 2px); height: 70px; }
+.rig .pole.p2 { right: 9%; }
+
+.rig .pole i {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 46px;
+  height: 30px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.35);
+  transform-origin: left center;
+  animation: flutter 2.6s ease-in-out infinite;
+}
+
+.rig .pole.p1 i { animation-delay: -0.9s; }
+.rig .pole.p2 i { animation-delay: -1.7s; }
+
+.rig .pole i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.25), transparent 30%, rgba(255, 255, 255, 0.18) 55%, rgba(0, 0, 0, 0.2) 80%, transparent);
+  background-size: 200% 100%;
+  animation: ripple 2.6s linear infinite;
+}
+
+@keyframes flutter {
+  0%, 100% { transform: perspective(120px) rotateY(-8deg) skewY(-2deg); }
+  50% { transform: perspective(120px) rotateY(10deg) skewY(2.5deg); }
+}
+
+@keyframes ripple {
+  to { background-position: -200% 0; }
+}
+
+.rig .lamps {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  padding: 9px 18px 8px;
+  background: linear-gradient(#1a2347, #0d1330);
+  border: 2px solid #26346a;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+
+.rig .lamps i {
+  flex: 1;
+  max-width: 64px;
+  height: 14px;
+  border-radius: 3px;
+  background: linear-gradient(#ffffff, #e6eeff);
+  box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.85), 0 0 22px 8px rgba(190, 215, 255, 0.45);
+  animation: lamp 5s ease-in-out infinite;
+}
+
+.rig .lamps i:nth-child(3n) { animation-delay: -1.6s; }
+.rig .lamps i:nth-child(3n + 1) { animation-delay: -3.1s; }
+
+@keyframes lamp {
+  0%, 100% { opacity: 1; }
+  48% { opacity: 1; }
+  50% { opacity: 0.86; }
+  52% { opacity: 1; }
+}
+
+.rig .lamps::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 4%;
+  right: 4%;
+  height: 160px;
+  background: linear-gradient(rgba(220, 232, 255, 0.16), transparent);
+  clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: screen;
+}
+
+.rig .truss {
+  height: 18px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 9px, #2f4fb0 9px 12px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, #2f4fb0 9px 12px),
+    linear-gradient(#17295f, #10204d);
+  border-top: 3px solid #3f63cc;
+  border-bottom: 3px solid #3f63cc;
+}
+
+.frame {
+  position: relative;
+  padding: 12px;
+  background: linear-gradient(#2c58cf, #1a3a98 55%, #142e7c);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12), inset 0 -6px 12px rgba(0, 0, 0, 0.35), 0 30px 60px rgba(0, 0, 0, 0.55);
+}
+
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 4px;
+  background-image: radial-gradient(circle, #9fb6f2 1.2px, #3a5bb8 1.8px, transparent 2.3px);
+  background-size: 22px 4px;
+}
+
+.frame::before { top: 4px; }
+.frame::after { bottom: 4px; }
+
+.scoreboard .board {
+  position: relative;
+  margin-top: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 3px #08130c, inset 0 0 40px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.board .led {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 0.9px, rgba(0, 0, 0, 0.32) 1.35px) 0 0 / 3px 3px,
+    linear-gradient(115deg, rgba(255, 255, 255, 0.07), transparent 38%);
+  z-index: 2;
+}
+
+.scoreboard .sheet td {
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+.scoreboard .totals .big,
+.scoreboard .hero .row b,
+.scoreboard .summary .verdict {
+  text-shadow: 0 0 6px currentColor;
+}
+
+.scoreboard .sheet td.no,
+.scoreboard .sheet td.how,
+.scoreboard .sheet tr.dnb td {
+  text-shadow: none;
+}
+
+.sheet td.who .kit {
+  display: inline-block;
+  width: 4px;
+  height: 0.95em;
+  margin-right: 8px;
+  vertical-align: -0.1em;
+  border-radius: 1px;
+}
+
+.sheet tr.dnb td.who .kit {
+  opacity: 0.45;
+}
+
+.legs {
+  display: flex;
+  justify-content: space-between;
+  height: 44px;
+  margin: 0 12%;
+}
+
+.legs::before,
+.legs::after {
+  content: "";
+  width: 26px;
+  background: linear-gradient(90deg, #142e7c, #2c58cf 45%, #10245f);
+  box-shadow: inset 0 6px 8px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 560px) {
+  .scoreboard {
+    margin-top: 52px;
+    padding: 0;
+  }
+  .rig .lamps {
+    padding: 7px 10px 6px;
+    gap: 5px;
+  }
+  .rig .lamps i {
+    height: 10px;
+  }
+  .rig .lamps i:nth-child(n + 7) {
+    display: none;
+  }
+  .rig .pole i {
+    width: 36px;
+    height: 24px;
+  }
+  .frame {
+    padding: 8px;
+  }
+  .legs {
+    height: 28px;
+  }
 }
 
 .dressing {
