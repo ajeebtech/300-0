@@ -18,6 +18,7 @@ export interface Squad {
   team: string;
   code: string;
   year: number;
+  champion?: boolean;
   players: Player[];
 }
 
