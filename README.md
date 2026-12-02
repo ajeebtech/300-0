@@ -19,7 +19,7 @@ Each player carries three ratings on a 1 to 99 scale.
 - **POW** is scoring: strike rate and six-hitting. The seven biggest hitters count, wherever they bat.
 - **BWL** is the bowlers' morale. They never bowl in a chase, but the four best lift or drag every batter, and an XI with fewer than three bowlers rated 70+ takes a heavy penalty. No keeper or no captain costs a little more.
 
-The engine in `src/game/sim.ts` draws every ball from the striker's own card, so a tailender exposed in the eighth over really does bat like one. Its constants were tuned with `scripts/calibrate.ts` so that an XI averaging 91 across the three departments wins about half the time, and a bot that always takes the best card on offer wins about 4% of drafts.
+The engine in `src/game/sim.ts` draws every ball from the striker's own card, so a tailender exposed in the eighth over really does bat like one. Its constants were tuned with `scripts/calibrate.ts` so that an XI averaging 91 across the three departments wins about half the time, a bot that always takes the best card on offer wins about 2% of drafts, and sides with two LEGENDARY grades and one WORLD CLASS win roughly a third of the time.
 
 ## The rating models
 

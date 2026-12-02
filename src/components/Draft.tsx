@@ -13,9 +13,9 @@ const ROLE_LABEL = { bat: "Batter", ar: "All-rounder", bowl: "Bowler" };
 const ROLE_SHORT = { bat: "BAT", ar: "AR", bowl: "BWL" };
 const ROLE_EDGE = { bat: "var(--green)", ar: "var(--orange)", bowl: "var(--blue)" };
 const REROLLS = { classic: 2, expert: 0 };
-const TICKS = 16;
-const LAND_HOLD = 700;
-const TICK_DELAYS = Array.from({ length: TICKS }, (_, i) => Math.round(50 + 310 * (i / (TICKS - 1)) ** 2.4));
+const TICKS = 12;
+const LAND_HOLD = 400;
+const TICK_DELAYS = Array.from({ length: TICKS }, (_, i) => Math.round(35 + 175 * (i / (TICKS - 1)) ** 2.2));
 
 interface Reel {
   now: Squad;
@@ -62,7 +62,7 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
             return;
           }
           const next = i === TICKS - 1 ? target : other(current);
-          setReel({ now: next, prev: current, tick: i + 1, ms: Math.min(TICK_DELAYS[i], 340), landed: i === TICKS - 1 });
+          setReel({ now: next, prev: current, tick: i + 1, ms: Math.min(TICK_DELAYS[i], 200), landed: i === TICKS - 1 });
           current = next;
           if (i === TICKS - 1) land();
           else tick(i + 1);

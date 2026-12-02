@@ -939,7 +939,7 @@ p {
 }
 
 .landing.landed {
-  animation: land 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: land 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
   box-shadow: 0 0 34px color-mix(in srgb, var(--team) 60%, transparent);
 }
 
