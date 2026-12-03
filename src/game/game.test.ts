@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import bblSquadsJson from "../data/bbl/squads.json";
 import iplSquadsJson from "../data/ipl/squads.json";
 import squadsJson from "../data/squads.json";
 import { buildFeed } from "./feed";
@@ -9,6 +10,7 @@ import type { Pick, Squad, XI } from "./types";
 
 const squads = squadsJson as unknown as Squad[];
 const iplSquads = iplSquadsJson as unknown as Squad[];
+const bblSquads = bblSquadsJson as unknown as Squad[];
 
 const card = (overrides: Partial<Pick>): Pick => ({
   id: "x", n: "X", r: [1, 11], b: 80, p: 80, bl: 6, role: "bat", team: "T", code: "T", year: 2024,
@@ -98,6 +100,24 @@ test("every IPL squad card is drawable and overseas players are marked", () => {
   assert.ok(named("Rashid Khan").every((p) => p.o));
   assert.ok(named("AB de Villiers").every((p) => p.o));
   assert.ok(named("Virat Kohli").length > 0 && named("Virat Kohli").every((p) => !p.o));
+});
+
+test("every BBL squad card is drawable and overseas players are marked", () => {
+  for (const squad of bblSquads) {
+    assert.ok(squad.players.length >= 11, squad.id);
+    assert.ok(squad.players.some((p) => p.wk), `${squad.id} has no keeper`);
+    assert.ok(squad.players.some((p) => p.cap), `${squad.id} has no captain`);
+    assert.ok(squad.players.filter((p) => !p.o).length >= 8, `${squad.id} has too few Australian players`);
+    for (const p of squad.players) {
+      assert.ok(p.r[0] >= 1 && p.r[1] <= 11 && p.r[1] - p.r[0] >= 2, `${p.n} range`);
+      for (const rating of [p.b, p.p, p.bl]) assert.ok(rating >= 1 && rating <= 99, `${p.n} rating`);
+    }
+  }
+  const named = (n: string) => bblSquads.flatMap((s) => s.players).filter((p) => p.n === n);
+  assert.ok(named("Rashid Khan").length > 0 && named("Rashid Khan").every((p) => p.o));
+  assert.ok(named("Glenn Maxwell").length > 0 && named("Glenn Maxwell").every((p) => !p.o));
+  assert.ok(named("Johan Botha").every((p) => !p.o));
+  assert.ok(!bblSquads.some((s) => squads.some((w) => w.code === s.code)), "BBL codes clash with a country");
 });
 
 test("the overseas count only counts overseas picks", () => {

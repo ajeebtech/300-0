@@ -1,8 +1,28 @@
 import { useState } from "react";
-import { IPL, MODEL as model } from "../game/league";
+import { CLUB, LEAGUE, MODEL as model, NAME, seasonLabel } from "../game/league";
 import { loadCareer, type Entry } from "../game/storage";
 import type { Difficulty } from "../game/types";
 
+
+const COPY = {
+  wc: null,
+  ipl: {
+    spin: "The wheel lands on one real IPL squad: Rajasthan Royals 2008, Deccan Chargers 2009, Gujarat Titans 2022. Every franchise, every season. ",
+    card: "Every card is that player in that IPL season, so Kohli 2016 and Kohli 2024 are different cards.",
+    home: "Indian",
+    cap: "four",
+    odds: "six",
+    tail: "Bumrah",
+  },
+  bbl: {
+    spin: "The wheel lands on one real BBL squad: Sydney Sixers 2011/12, Perth Scorchers 2013/14, Hobart Hurricanes 2024/25. Every team, every season. ",
+    card: "Every card is that player in that BBL season, so Maxwell 2015/16 and Maxwell 2022/23 are different cards.",
+    home: "Australian",
+    cap: "three",
+    odds: "four",
+    tail: "Cummins",
+  },
+}[LEAGUE];
 
 function Emblem() {
   return (
@@ -84,7 +104,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
         <Emblem />
         <div className="card">
           <p className="kicker">Spin · Draft · Chase</p>
-          <p className="pitch-line">A mysterious opposition has set you 300 in twenty overs. Fifteen an over, never done {IPL ? "in the IPL" : "at a World Cup"}.</p>
+          <p className="pitch-line">A mysterious opposition has set you 300 in twenty overs. Fifteen an over, never done {CLUB ? `in the ${NAME}` : "at a World Cup"}.</p>
           <p className="pitch-line strong">Now draft your XI to chase it and make history</p>
           <p className="kicker" style={{ marginTop: 18 }}>
             Choose difficulty
@@ -114,24 +134,28 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
       <div className="longread">
         <section>
           <h2>
-            Nobody has ever made <em>300</em> {IPL ? "in the IPL" : "at a World Cup"}.
+            Nobody has ever made <em>300</em> {CLUB ? `in the ${NAME}` : "at a World Cup"}.
           </h2>
           <div className="records">
             <div className="record">
               <b>{highest.runs}</b>
               <strong>
-                {highest.team} v {highest.against}, {highest.year}
+                {highest.team} v {highest.against}, {seasonLabel(highest.year)}
               </strong>
               <span>
-                The highest total in {counts.editions.length} {IPL ? "IPL seasons" : "men's T20 World Cups"}. {300 - highest.runs} short of what this game asks.
+                The highest total in {counts.editions.length} {CLUB ? `${NAME} seasons` : "men's T20 World Cups"}. {300 - highest.runs} short of what this game asks.
               </span>
             </div>
             <div className="record">
               <b>{records.chase.runs}</b>
               <strong>
-                {records.chase.team} v {records.chase.against}, {records.chase.year}
+                {records.chase.team} v {records.chase.against}, {seasonLabel(records.chase.year)}
               </strong>
-              <span>The biggest successful chase the tournament has seen, with {second.runs} by {second.team} in {second.year} the next best total.</span>
+              <span>
+                {second.team === records.chase.team && second.runs === records.chase.runs && second.year === records.chase.year
+                  ? "The biggest successful chase the tournament has seen, and the second-highest total in its history."
+                  : `The biggest successful chase the tournament has seen, with ${second.runs} by ${second.team} in ${seasonLabel(second.year)} the next best total.`}
+              </span>
             </div>
             <div className="record">
               <b>300</b>
@@ -147,15 +171,13 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
             <div>
               <h3>Spin</h3>
               <p>
-                {IPL
-                  ? "The wheel lands on one real IPL squad: Rajasthan Royals 2008, Deccan Chargers 2009, Gujarat Titans 2022. Every franchise, every season. "
-                  : "The wheel lands on one real T20 World Cup squad: India 2007, West Indies 2016, Uganda 2024. "}
+                {COPY ? COPY.spin : "The wheel lands on one real T20 World Cup squad: India 2007, West Indies 2016, Uganda 2024. "}
                 There are {counts.squads} of them.
               </p>
             </div>
             <div>
               <h3>Draft</h3>
-              <p>Take one player and place him where he actually batted. Bumrah will not open. Once a player is taken, every version of him is gone.{IPL && " Four overseas players at most, as in the real thing."}</p>
+              <p>Take one player and place him where he actually batted. {COPY ? COPY.tail : "Bumrah"} will not open. Once a player is taken, every version of him is gone.{COPY && ` ${COPY.cap[0].toUpperCase()}${COPY.cap.slice(1)} overseas players at most, as in the real thing.`}</p>
             </div>
             <div>
               <h3>Chase</h3>
@@ -169,9 +191,9 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
           <div className="trio">
             <div>
               <small>BAT</small>
-              <h3>{IPL ? "Batting" : "Survival"}</h3>
+              <h3>{CLUB ? "Batting" : "Survival"}</h3>
               <p>
-                {IPL ? "Runs per dismissal, with credit for how fast they come." : "How long he stays in."} Only the seven you place at one to seven count towards
+                {CLUB ? "Runs per dismissal, with credit for how fast they come." : "How long he stays in."} Only the seven you place at one to seven count towards
                 your Batting.
               </p>
             </div>
@@ -196,10 +218,10 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
 
         <section>
           <h2>Where the ratings come from.</h2>
-          {IPL ? (
+          {COPY ? (
             <p>
-              Every card is that player in that IPL season, so Kohli 2016 and Kohli 2024 are different cards. Nothing is hand-set. The numbers are modelled from{" "}
-              {matches.deliveries.toLocaleString()} deliveries in all {matches.fitted.toLocaleString()} IPL matches on Cricsheet.
+              {COPY.card} Nothing is hand-set. The numbers are modelled from {matches.deliveries.toLocaleString()} deliveries in all{" "}
+              {matches.fitted.toLocaleString()} {NAME} matches on Cricsheet.
             </p>
           ) : (
             <p>
@@ -209,10 +231,10 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
             </p>
           )}
           <p>
-            First, gradient-boosted models learn what an average player does in a given match situation. Then, for each {IPL ? "season" : "World Cup"}, a ridge regression explains
+            First, gradient-boosted models learn what an average player does in a given match situation. Then, for each {CLUB ? "season" : "World Cup"}, a ridge regression explains
             every ball's result against that expectation by who batted, who bowled, the teams, the ground and the batting position, all at once. Runs off a strong attack count for
             more, and a player with a handful of balls is pulled back towards his team and position.{" "}
-            {IPL
+            {CLUB
               ? "Balls in the season itself count ten times as much as the three seasons before it and the one after, so a card is mostly that season."
               : "Balls at the World Cup itself count three times as much as the matches around it."}
           </p>
@@ -245,7 +267,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
             </tbody>
           </table>
           <p style={{ fontSize: 12, marginTop: 10 }}>
-            Held-out gain is the drop in squared error on {IPL ? "a season" : "a World Cup"} the model never saw, fitted only on the three years before it. One ball is mostly luck, so these are small
+            Held-out gain is the drop in squared error on {CLUB ? "a season" : "a World Cup"} the model never saw, fitted only on the three years before it. One ball is mostly luck, so these are small
             numbers, but they are the difference between knowing the player and knowing only the situation.
           </p>
         </section>
@@ -254,7 +276,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
           <h2>FAQs</h2>
           <details>
             <summary>Can you actually chase 300?</summary>
-            <p>Yes, and it is meant to be rare. A bot that always takes the best card on offer gets there about {IPL ? "six" : "three"} times in a hundred. You need class in the top seven, hitters through the order and four proper bowlers.</p>
+            <p>Yes, and it is meant to be rare. A bot that always takes the best card on offer gets there about {COPY ? COPY.odds : "three"} times in a hundred. You need class in the top seven, hitters through the order and four proper bowlers.</p>
           </details>
           <details>
             <summary>Why did my brilliant top order lose?</summary>
@@ -269,14 +291,14 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
           </details>
           <details>
             <summary>Why can't I put a player wherever I want?</summary>
-            <p>Each player can only bat in the positions he usually held on the team sheet {IPL ? "that season" : "around that World Cup"}. It keeps every side you build a believable cricket team.</p>
+            <p>Each player can only bat in the positions he usually held on the team sheet {CLUB ? "that season" : "around that World Cup"}. It keeps every side you build a believable cricket team.</p>
           </details>
-          {IPL ? (
+          {COPY ? (
             <details>
               <summary>Who counts as overseas?</summary>
               <p>
-                Anyone who is not Indian, judged by the country he played his international cricket for. Uncapped domestic players count as Indian. Your XI can hold four overseas
-                players, the same cap every IPL side lives with.
+                Anyone who is not {COPY.home}, judged by the country he played his international cricket for. Uncapped domestic players count as {COPY.home}. Your XI can hold{" "}
+                {COPY.cap} overseas players, the same cap every {NAME} side lives with.
               </p>
             </details>
           ) : (
@@ -287,13 +309,13 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
           )}
           <details>
             <summary>Why is a squad missing someone?</summary>
-            <p>A squad here is everyone who took the field for that side {IPL ? "in that season" : "at that World Cup"}. Players who travelled but never got a game have no card.</p>
+            <p>A squad here is everyone who took the field for that side {CLUB ? "in that season" : "at that World Cup"}. Players who travelled but never got a game have no card.</p>
           </details>
         </section>
       </div>
       <p className="footnote">
         A fan-made game inspired by <a href="https://500-0.com">500-0.com</a>, not affiliated with it or with any cricket board. Ball-by-ball data from{" "}
-        <a href="https://cricsheet.org">Cricsheet</a>; captains {IPL ? "from Wikipedia's season pages" : "and keepers from Wikipedia's squad lists"}.
+        <a href="https://cricsheet.org">Cricsheet</a>; captains {CLUB ? "from Wikipedia" : "and keepers from Wikipedia's squad lists"}.
       </p>
 
       {open === "honours" && (

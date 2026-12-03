@@ -2200,6 +2200,26 @@ a.chip.edition:hover {
   border-color: var(--gold);
 }
 
+.editions {
+  display: flex;
+  gap: 6px;
+}
+
+a.chip.edition {
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  a.chip.edition {
+    padding: 5px 8px;
+    letter-spacing: 0.08em;
+  }
+
+  a.chip.edition::before {
+    content: none;
+  }
+}
+
 .tag.os { color: var(--purple); }
 .need.os { color: var(--purple); }
 .need.os b { font-weight: 800; }

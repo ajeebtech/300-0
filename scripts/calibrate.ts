@@ -3,18 +3,20 @@
  *
  * Prints how flat XIs of a given rating score, then lets two bots draft
  * thousands of sides from the real squads so the win rate a careful player
- * can expect is measured rather than guessed. npm run calibrate -- ipl drafts
- * from the IPL squads under the four-overseas cap.
+ * can expect is measured rather than guessed. npm run calibrate -- ipl (or bbl)
+ * drafts from that league's squads under its overseas cap.
  */
+import bblSquadsJson from "../src/data/bbl/squads.json";
 import iplSquadsJson from "../src/data/ipl/squads.json";
 import squadsJson from "../src/data/squads.json";
 import { mulberry32 } from "../src/game/rng";
 import { simulate } from "../src/game/sim";
-import { openSlots, overseas, OVERSEAS_MAX, teamRatings } from "../src/game/team";
+import { openSlots, overseas, teamRatings } from "../src/game/team";
 import type { Pick, Player, Squad, XI } from "../src/game/types";
 
-const ipl = process.argv.includes("ipl");
-const squads = (ipl ? iplSquadsJson : squadsJson) as unknown as Squad[];
+const league = process.argv.includes("ipl") ? "ipl" : process.argv.includes("bbl") ? "bbl" : "wc";
+const squads = { wc: squadsJson, ipl: iplSquadsJson, bbl: bblSquadsJson }[league] as unknown as Squad[];
+const OVERSEAS_MAX = { wc: 11, ipl: 4, bbl: 3 }[league];
 const rng = mulberry32(20260300);
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const quantile = (xs: number[], q: number) => [...xs].sort((a, b) => a - b)[Math.floor(q * (xs.length - 1))];
@@ -59,7 +61,7 @@ function draft(smart: boolean, rerolls: number): Pick[] {
     for (;;) {
       const squad = squads[Math.floor(rng() * squads.length)];
       const options = squad.players
-        .filter((p) => !used.has(p.id.split("-")[1]) && !(ipl && p.o && overseas(xi) >= OVERSEAS_MAX))
+        .filter((p) => !used.has(p.id.split("-")[1]) && !(p.o && overseas(xi) >= OVERSEAS_MAX))
         .flatMap((p) => openSlots(p, xi).map((slot) => ({ p, slot, v: smart ? value(p, slot, xi) : rng() })));
       if (!options.length) continue;
       const best = options.reduce((a, b) => (b.v > a.v ? b : a));
