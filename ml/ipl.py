@@ -59,6 +59,10 @@ RUNS_WEIGHT = 1.5
 # IPL batting runs higher than the shared rating curve puts it: every BAT rating gets
 # up to four points, tapering to nothing at 99 so the very best do not all pile up there.
 BAT_LIFT = 4
+# A bowler needs a season's worth of overs (six full games) to carry a high BWL on his
+# own numbers; below that, anything above the 80 a typical frontline bowler gets is
+# scaled back in proportion, so a few good overs in a strong attack are not a 90.
+FULL_SEASON_OVERS = 24
 
 # Seasons whose Wikipedia franchise page is missing or names no usable captain.
 CAPTAINS = {
@@ -132,6 +136,8 @@ def fit():
     means = {t: float(balls.loc[balls["faced"] if t in ratings.BAT_TARGETS else slice(None), t].mean()) for t in ratings.BAT_TARGETS + ratings.BOWL_TARGETS}
     cards = ratings.rate(pd.DataFrame(cards), means, RUNS_WEIGHT)
     cards["bat"] = np.minimum(99, np.round(cards["bat"] + BAT_LIFT * ((99 - cards["bat"]) / 19).clip(0, 1))).astype(int)
+    reliability = (cards["cup_bowled"] / 6 / FULL_SEASON_OVERS).clip(upper=1)
+    cards["bwl"] = np.where(cards["bwl"] > 80, np.round(80 + (cards["bwl"] - 80) * reliability), cards["bwl"]).astype(int)
     cards.to_csv(DATA / "cards.csv", index=False)
     report = {"context": json.loads((DATA / "context_report.json").read_text()), "validation": table, "penalties": best, "means": means}
     (DATA / "fit_report.json").write_text(json.dumps(report, indent=1) + "\n")
