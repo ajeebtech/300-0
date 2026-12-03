@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { teamArt } from "../game/flags";
+import { seasonLabel } from "../game/league";
 import { BALLS, overs, TARGET, type Chase } from "../game/sim";
 import { teamColours } from "../game/teams";
 import type { Pick } from "../game/types";
@@ -89,7 +90,7 @@ export function Result({ xi, chase, onAgain, onHome }: { xi: Pick[]; chase: Chas
                             <i className="kit" style={{ background: teamColours(player.code)[0] }} />
                             {player.n}
                             <small>
-                              {player.code} {player.year}
+                              {player.code} {seasonLabel(player.year)}
                             </small>
                           </td>
                           <td className="how">{innings.batted ? (innings.out ?? "not out") : ""}</td>

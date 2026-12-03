@@ -1,0 +1,158 @@
+{
+ "context": [
+  {
+   "target": "runs_bat",
+   "metric": "mse",
+   "model": 2.47156,
+   "mean_only": 2.50081,
+   "gain_pct": 1.17
+  },
+  {
+   "target": "out_striker",
+   "metric": "logloss",
+   "model": 0.20747,
+   "mean_only": 0.20745,
+   "gain_pct": -0.01
+  },
+  {
+   "target": "six",
+   "metric": "logloss",
+   "model": 0.18242,
+   "mean_only": 0.18531,
+   "gain_pct": 1.56
+  },
+  {
+   "target": "conceded",
+   "metric": "mse",
+   "model": 2.4216,
+   "mean_only": 2.44883,
+   "gain_pct": 1.11
+  },
+  {
+   "target": "bowler_wicket",
+   "metric": "logloss",
+   "model": 0.19506,
+   "mean_only": 0.19797,
+   "gain_pct": 1.47
+  }
+ ],
+ "validation": {
+  "runs_bat": {
+   "100": 0.4837,
+   "200": 0.519,
+   "400": 0.503,
+   "800": 0.4627,
+   "1600": 0.4231,
+   "3200": 0.3948
+  },
+  "out_striker": {
+   "100": 0.3216,
+   "200": 0.3634,
+   "400": 0.3692,
+   "800": 0.356,
+   "1600": 0.3392,
+   "3200": 0.3264
+  },
+  "six": {
+   "100": 0.2883,
+   "200": 0.3274,
+   "400": 0.3106,
+   "800": 0.2667,
+   "1600": 0.2233,
+   "3200": 0.1924
+  },
+  "conceded": {
+   "100": 0.4455,
+   "200": 0.4854,
+   "400": 0.4739,
+   "800": 0.437,
+   "1600": 0.3995,
+   "3200": 0.3724
+  },
+  "bowler_wicket": {
+   "100": -0.0559,
+   "200": -0.0097,
+   "400": 0.0012,
+   "800": -0.0076,
+   "1600": -0.0214,
+   "3200": -0.0324
+  }
+ },
+ "penalties": {
+  "runs_bat": 200,
+  "out_striker": 400,
+  "six": 200,
+  "conceded": 200,
+  "bowler_wicket": 400
+ },
+ "means": {
+  "runs_bat": 1.287328886856897,
+  "out_striker": 0.053068606621305435,
+  "six": 0.04558534814296856,
+  "conceded": 1.2874383995300414,
+  "bowler_wicket": 0.04981560654025652
+ },
+ "records": {
+  "totals": [
+   {
+    "runs": 273,
+    "wickets": 2,
+    "team": "Melbourne Stars",
+    "against": "Hobart Hurricanes",
+    "year": 2021,
+    "overs": "20.0"
+   },
+   {
+    "runs": 258,
+    "wickets": 2,
+    "team": "Brisbane Heat",
+    "against": "Perth Scorchers",
+    "year": 2025,
+    "overs": "19.5"
+   },
+   {
+    "runs": 257,
+    "wickets": 6,
+    "team": "Perth Scorchers",
+    "against": "Brisbane Heat",
+    "year": 2025,
+    "overs": "20.0"
+   }
+  ],
+  "chase": {
+   "runs": 258,
+   "wickets": 2,
+   "team": "Brisbane Heat",
+   "against": "Perth Scorchers",
+   "year": 2025,
+   "overs": "19.5"
+  }
+ },
+ "counts": {
+  "squads": 120,
+  "cards": 2140,
+  "teams": 8,
+  "editions": [
+   2011,
+   2012,
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "matches": {
+  "all": 662,
+  "fitted": 662,
+  "deliveries": 153205
+ }
+}

@@ -24,17 +24,17 @@ import zw from "flag-icons/flags/4x3/zw.svg";
 import wi from "../assets/west-indies.svg";
 
 const LOGOS = Object.fromEntries(
-  Object.entries(import.meta.glob<string>("../assets/ipl/*.svg", { eager: true, import: "default" })).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1, -4).toUpperCase(), url]),
+  Object.entries(import.meta.glob<string>(["../assets/ipl/*.svg", "../assets/bbl/*.svg"], { eager: true, import: "default" })).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1, -4).toUpperCase(), url]),
 );
 
 const ICONS = Object.fromEntries(
-  Object.entries(import.meta.glob<string>("../assets/ipl/icons/*.png", { eager: true, import: "default" })).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1, -4).toUpperCase(), url]),
+  Object.entries(import.meta.glob<string>(["../assets/ipl/icons/*.png", "../assets/bbl/icons/*.png"], { eager: true, import: "default" })).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1, -4).toUpperCase(), url]),
 );
 
-/** An IPL franchise's bare logo, for small marks beside a player. */
+/** A club team's bare logo, for small marks beside a player. */
 export const teamIcon = (code: string): string | undefined => ICONS[code];
 
-/** A country's flag, or an IPL franchise's logo on its colours. */
+/** A country's flag, or a club team's logo on its colours. */
 export const teamArt = (code: string) => FLAGS[code] ?? LOGOS[code];
 
 /** West Indies has no national flag, so it gets a drawn one in the spirit of the board's sun-and-palm crest. */

@@ -40,6 +40,14 @@ export const TEAM_COLOURS: Record<string, [string, string]> = {
   RPS: ["#8a4fc0", "#e9b949"],
   RCB: ["#d5142a", "#d6b04a"],
   SRH: ["#f26522", "#1a1a1a"],
+  STR: ["#009fdf", "#13235b"],
+  HEA: ["#00a7b5", "#f26a21"],
+  HUR: ["#69359c", "#e7c24a"],
+  REN: ["#e31b23", "#1a1a1a"],
+  STA: ["#00b13f", "#0d2a19"],
+  PS: ["#ff7a00", "#1a1a1a"],
+  SIX: ["#ff0090", "#1a1a1a"],
+  THU: ["#8cc63f", "#1a1a1a"],
 };
 
 export const teamColours = (code: string) => TEAM_COLOURS[code] ?? ["#2aa567", "#f4f1e8"];
