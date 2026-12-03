@@ -10,6 +10,7 @@ export interface Player {
   role: Role;
   wk?: boolean;
   cap?: boolean;
+  o?: boolean;
   cup: { m: number; runs: number; balls: number; wkts: number; econ: number | null };
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FLAGS } from "../game/flags";
+import { teamArt } from "../game/flags";
 import { BALLS, overs, TARGET, type Chase } from "../game/sim";
 import { teamColours } from "../game/teams";
 import type { Pick } from "../game/types";
@@ -49,7 +49,7 @@ export function Result({ xi, chase, onAgain, onHome }: { xi: Pick[]; chase: Chas
         <div className="rig">
           {flags.map((code, i) => (
             <span key={code} className={`pole p${i}`}>
-              <i style={{ backgroundImage: `url("${FLAGS[code]}")` }} />
+              <i style={{ backgroundImage: `url("${teamArt(code)}")` }} />
             </span>
           ))}
           <div className="lamps">

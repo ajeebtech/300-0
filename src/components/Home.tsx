@@ -1,10 +1,8 @@
 import { useState } from "react";
-import model from "../data/model.json";
+import { IPL, MODEL as model } from "../game/league";
 import { loadCareer, type Entry } from "../game/storage";
 import type { Difficulty } from "../game/types";
 
-const { records, counts, matches, validation, penalties } = model;
-const [highest, second] = records.totals;
 
 function Emblem() {
   return (
@@ -75,6 +73,8 @@ function Log({ entries }: { entries: Entry[] }) {
 
 export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Difficulty; onDifficulty: (d: Difficulty) => void; onDraft: () => void }) {
   const [open, setOpen] = useState<"honours" | "career" | null>(null);
+  const { records, counts, matches, validation, penalties } = model;
+  const [highest, second] = records.totals;
   const career = open ? loadCareer() : [];
   const wins = career.filter((e) => e.won);
 
@@ -84,7 +84,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
         <Emblem />
         <div className="card">
           <p className="kicker">Spin · Draft · Chase</p>
-          <p className="pitch-line">A mysterious opposition has set you 300 in twenty overs. Fifteen an over, never done at a World Cup.</p>
+          <p className="pitch-line">A mysterious opposition has set you 300 in twenty overs. Fifteen an over, never done {IPL ? "in the IPL" : "at a World Cup"}.</p>
           <p className="pitch-line strong">Now draft your XI to chase it and make history</p>
           <p className="kicker" style={{ marginTop: 18 }}>
             Choose difficulty
@@ -114,7 +114,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
       <div className="longread">
         <section>
           <h2>
-            Nobody has ever made <em>300</em> at a World Cup.
+            Nobody has ever made <em>300</em> {IPL ? "in the IPL" : "at a World Cup"}.
           </h2>
           <div className="records">
             <div className="record">
@@ -122,7 +122,9 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
               <strong>
                 {highest.team} v {highest.against}, {highest.year}
               </strong>
-              <span>The highest total in {counts.editions.length} men's T20 World Cups. {300 - highest.runs} short of what this game asks.</span>
+              <span>
+                The highest total in {counts.editions.length} {IPL ? "IPL seasons" : "men's T20 World Cups"}. {300 - highest.runs} short of what this game asks.
+              </span>
             </div>
             <div className="record">
               <b>{records.chase.runs}</b>
@@ -144,11 +146,16 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
           <div className="steps">
             <div>
               <h3>Spin</h3>
-              <p>The wheel lands on one real T20 World Cup squad: India 2007, West Indies 2016, Uganda 2024. There are {counts.squads} of them.</p>
+              <p>
+                {IPL
+                  ? "The wheel lands on one real IPL squad: Rajasthan Royals 2008, Deccan Chargers 2009, Gujarat Titans 2022. Every franchise, every season. "
+                  : "The wheel lands on one real T20 World Cup squad: India 2007, West Indies 2016, Uganda 2024. "}
+                There are {counts.squads} of them.
+              </p>
             </div>
             <div>
               <h3>Draft</h3>
-              <p>Take one player and place him where he actually batted. Bumrah will not open. Once a player is taken, every version of him is gone.</p>
+              <p>Take one player and place him where he actually batted. Bumrah will not open. Once a player is taken, every version of him is gone.{IPL && " Four overseas players at most, as in the real thing."}</p>
             </div>
             <div>
               <h3>Chase</h3>
@@ -186,15 +193,25 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
 
         <section>
           <h2>Where the ratings come from.</h2>
+          {IPL ? (
+            <p>
+              Every card is that player in that IPL season, so Kohli 2016 and Kohli 2024 are different cards. Nothing is hand-set. The numbers are modelled from{" "}
+              {matches.deliveries.toLocaleString()} deliveries in all {matches.fitted.toLocaleString()} IPL matches on Cricsheet.
+            </p>
+          ) : (
+            <p>
+              Every card is that player at that World Cup, so Kohli 2014 and Kohli 2022 are different cards. Nothing is hand-set. The numbers are modelled from{" "}
+              {matches.deliveries.toLocaleString()} deliveries in {matches.fitted.toLocaleString()} Cricsheet T20 internationals between the {counts.nations} nations that have played
+              a World Cup.
+            </p>
+          )}
           <p>
-            Every card is that player at that World Cup, so Kohli 2014 and Kohli 2022 are different cards. Nothing is hand-set. The numbers are modelled from{" "}
-            {matches.deliveries.toLocaleString()} deliveries in {matches.fitted.toLocaleString()} Cricsheet T20 internationals between the {counts.nations} nations that have played a
-            World Cup.
-          </p>
-          <p>
-            First, gradient-boosted models learn what an average player does in a given match situation. Then, for each World Cup, a ridge regression explains every ball's
-            result against that expectation by who batted, who bowled, the teams, the ground and the batting position, all at once. Runs off a strong attack count for more, and a
-            player with a handful of balls is pulled back towards his team and position. Balls at the World Cup itself count three times as much as the matches around it.
+            First, gradient-boosted models learn what an average player does in a given match situation. Then, for each {IPL ? "season" : "World Cup"}, a ridge regression explains
+            every ball's result against that expectation by who batted, who bowled, the teams, the ground and the batting position, all at once. Runs off a strong attack count for
+            more, and a player with a handful of balls is pulled back towards his team and position.{" "}
+            {IPL
+              ? "Balls in the season itself count three times as much as the three seasons before it and the one after."
+              : "Balls at the World Cup itself count three times as much as the matches around it."}
           </p>
           <table className="model-table">
             <thead>
@@ -225,7 +242,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
             </tbody>
           </table>
           <p style={{ fontSize: 12, marginTop: 10 }}>
-            Held-out gain is the drop in squared error on a World Cup the model never saw, fitted only on the three years before it. One ball is mostly luck, so these are small
+            Held-out gain is the drop in squared error on {IPL ? "a season" : "a World Cup"} the model never saw, fitted only on the three years before it. One ball is mostly luck, so these are small
             numbers, but they are the difference between knowing the player and knowing only the situation.
           </p>
         </section>
@@ -234,7 +251,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
           <h2>FAQs</h2>
           <details>
             <summary>Can you actually chase 300?</summary>
-            <p>Yes, and it is meant to be rare. A bot that always takes the best card on offer gets there about four times in a hundred. You need class in the top seven, hitters through the order and four proper bowlers.</p>
+            <p>Yes, and it is meant to be rare. A bot that always takes the best card on offer gets there about {IPL ? "six" : "three"} times in a hundred. You need class in the top seven, hitters through the order and four proper bowlers.</p>
           </details>
           <details>
             <summary>Why did my brilliant top order lose?</summary>
@@ -249,21 +266,31 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
           </details>
           <details>
             <summary>Why can't I put a player wherever I want?</summary>
-            <p>Each player can only bat in the positions he usually held on the team sheet around that World Cup. It keeps every side you build a believable cricket team.</p>
+            <p>Each player can only bat in the positions he usually held on the team sheet {IPL ? "that season" : "around that World Cup"}. It keeps every side you build a believable cricket team.</p>
           </details>
-          <details>
-            <summary>Where is Afghanistan?</summary>
-            <p>Cricsheet has withheld every Afghanistan men's match since November 2024, so there is no ball-by-ball data to build their cards from. No Rashid Khan, and no matches against them in anyone else's numbers.</p>
-          </details>
+          {IPL ? (
+            <details>
+              <summary>Who counts as overseas?</summary>
+              <p>
+                Anyone who is not Indian, judged by the country he played his international cricket for. Uncapped domestic players count as Indian. Your XI can hold four overseas
+                players, the same cap every IPL side lives with.
+              </p>
+            </details>
+          ) : (
+            <details>
+              <summary>Where is Afghanistan?</summary>
+              <p>Cricsheet has withheld every Afghanistan men's match since November 2024, so there is no ball-by-ball data to build their cards from. No Rashid Khan, and no matches against them in anyone else's numbers.</p>
+            </details>
+          )}
           <details>
             <summary>Why is a squad missing someone?</summary>
-            <p>A squad here is everyone who took the field for that side at that World Cup. Players who travelled but never got a game have no card.</p>
+            <p>A squad here is everyone who took the field for that side {IPL ? "in that season" : "at that World Cup"}. Players who travelled but never got a game have no card.</p>
           </details>
         </section>
       </div>
       <p className="footnote">
         A fan-made game inspired by <a href="https://500-0.com">500-0.com</a>, not affiliated with it or with any cricket board. Ball-by-ball data from{" "}
-        <a href="https://cricsheet.org">Cricsheet</a>; captains and keepers from Wikipedia's squad lists.
+        <a href="https://cricsheet.org">Cricsheet</a>; captains {IPL ? "from Wikipedia's season pages" : "and keepers from Wikipedia's squad lists"}.
       </p>
 
       {open === "honours" && (
