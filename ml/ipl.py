@@ -56,6 +56,9 @@ SEASON_WEIGHT = 10.0
 # BAT is log(average) + 0.5 log(strike rate): runs per dismissal, with credit for how
 # fast they come, so a big hitter is no longer rated as a poor batter.
 RUNS_WEIGHT = 1.5
+# IPL batting runs higher than the shared rating curve puts it: every BAT rating gets
+# up to four points, tapering to nothing at 99 so the very best do not all pile up there.
+BAT_LIFT = 4
 
 # Seasons whose Wikipedia franchise page is missing or names no usable captain.
 CAPTAINS = {
@@ -128,6 +131,7 @@ def fit():
         print("fitted", season, flush=True)
     means = {t: float(balls.loc[balls["faced"] if t in ratings.BAT_TARGETS else slice(None), t].mean()) for t in ratings.BAT_TARGETS + ratings.BOWL_TARGETS}
     cards = ratings.rate(pd.DataFrame(cards), means, RUNS_WEIGHT)
+    cards["bat"] = np.minimum(99, np.round(cards["bat"] + BAT_LIFT * ((99 - cards["bat"]) / 19).clip(0, 1))).astype(int)
     cards.to_csv(DATA / "cards.csv", index=False)
     report = {"context": json.loads((DATA / "context_report.json").read_text()), "validation": table, "penalties": best, "means": means}
     (DATA / "fit_report.json").write_text(json.dumps(report, indent=1) + "\n")
