@@ -25,6 +25,23 @@ export const TEAM_COLOURS: Record<string, [string, string]> = {
   USA: ["#4a6fe0", "#b22234"],
   WI: ["#a8324e", "#f4c430"],
   ZIM: ["#e03c31", "#ffd200"],
+  CSK: ["#f9cd05", "#1c4d9c"],
+  DEC: ["#4f7fc2", "#c7ccd3"],
+  DC: ["#2f6fd0", "#ef1b23"],
+  DD: ["#2b63c6", "#e0262f"],
+  GL: ["#ef6a2c", "#f6c33a"],
+  GT: ["#4a69b0", "#d6b25e"],
+  KXIP: ["#e0262f", "#c7ccd3"],
+  PBKS: ["#e0262f", "#c7ccd3"],
+  KKR: ["#7a3fb0", "#f0c330"],
+  KTK: ["#8a4bb0", "#f37021"],
+  LSG: ["#36a3e0", "#f28b00"],
+  MI: ["#2f7fe0", "#d6b04a"],
+  PWI: ["#3fb4dc", "#2a2a2a"],
+  RR: ["#ea1a85", "#2a5bc0"],
+  RPS: ["#8a4fc0", "#e9b949"],
+  RCB: ["#d5142a", "#d6b04a"],
+  SRH: ["#f26522", "#1a1a1a"],
 };
 
 export const teamColours = (code: string) => TEAM_COLOURS[code] ?? ["#2aa567", "#f4f1e8"];

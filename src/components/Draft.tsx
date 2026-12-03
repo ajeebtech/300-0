@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import squadsJson from "../data/squads.json";
-import { openSlots, teamRatings } from "../game/team";
-import { FLAGS } from "../game/flags";
+import { IPL, SQUADS as squads } from "../game/league";
+import { openSlots, overseas, OVERSEAS_MAX, teamRatings } from "../game/team";
+import { teamArt, teamIcon } from "../game/flags";
 import { teamColours } from "../game/teams";
 import type { Difficulty, Pick, Player, Squad, XI } from "../game/types";
 import { land, tick } from "../game/sound";
 import { ratingClass } from "../game/verdict";
 
-const squads = squadsJson as unknown as Squad[];
 const person = (player: Player) => player.id.split("-")[1];
 const ROLE_LABEL = { bat: "Batter", ar: "All-rounder", bowl: "Bowler" };
 const ROLE_SHORT = { bat: "BAT", ar: "AR", bowl: "BWL" };
@@ -35,7 +34,9 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
   const expert = difficulty === "expert";
   const picked = xi.filter(Boolean).length;
   const gone = new Set(xi.filter((p): p is Pick => p !== null).map(person));
-  const available = (player: Player) => !gone.has(person(player)) && openSlots(player, xi).length > 0;
+  const abroad = overseas(xi);
+  const quotaFull = (player: Player) => IPL && player.o && abroad >= OVERSEAS_MAX;
+  const available = (player: Player) => !gone.has(person(player)) && !quotaFull(player) && openSlots(player, xi).length > 0;
   const ratings = teamRatings(xi);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -104,7 +105,7 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
                 onClick={() => pending && place(pending, i + 1)}
                 aria-label={player ? `Number ${i + 1}: ${player.n}` : `Number ${i + 1}, empty`}
               >
-                {player && <span className="wash" style={{ backgroundImage: `url("${FLAGS[player.code]}")` }} />}
+                {player && <span className="wash" style={{ backgroundImage: `url("${teamArt(player.code)}")` }} />}
                 <span className="no">{i + 1}</span>
                 {target && pending && (
                   <>
@@ -120,8 +121,10 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
                         C
                       </span>
                     )}
+                    {teamIcon(player.code) && <img className="crest" src={teamIcon(player.code)} alt="" />}
                     <span className="origin">
                       {player.code} <i>{player.year}</i>
+                      {player.o && <em className="os">OS</em>}
                     </span>
                     <span className={`tag ${player.wk ? "wk" : player.role}`}>{player.wk ? "WK" : ROLE_SHORT[player.role]}</span>
                   </>
@@ -137,6 +140,11 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
           <span className={`need cap${ratings.captain ? " met" : ""}`}>
             CAPTAIN <i />
           </span>
+          {IPL && (
+            <span className={`need os${abroad === OVERSEAS_MAX ? " full" : ""}`} title="At most four overseas players">
+              OVERSEAS <b>{abroad}/{OVERSEAS_MAX}</b>
+            </span>
+          )}
         </div>
         {picked === 11 && (
           <button className="cta simulate" onClick={() => onSimulate(xi as Pick[])}>
@@ -161,8 +169,8 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
             style={{ "--team": teamColours(reel.now.code)[0], "--tick": `${reel.ms}ms` } as React.CSSProperties}
           >
             <div className="flags">
-              {reel.prev && <div className="flag" style={{ backgroundImage: `url("${FLAGS[reel.prev.code]}")` }} />}
-              <div key={`flag-${reel.tick}`} className="flag in" style={{ backgroundImage: `url("${FLAGS[reel.now.code]}")` }} />
+              {reel.prev && <div className="flag" style={{ backgroundImage: `url("${teamArt(reel.prev.code)}")` }} />}
+              <div key={`flag-${reel.tick}`} className="flag in" style={{ backgroundImage: `url("${teamArt(reel.now.code)}")` }} />
             </div>
             <div className="glow" />
             <small>{reel.landed ? "LANDED ON" : "LANDING ON…"}</small>
@@ -185,13 +193,13 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
             <button className="cta spin" onClick={spin}>
               Spin
             </button>
-            <p className="hint">{picked === 0 ? "Spin for a World Cup squad, then take one player from it." : `${11 - picked} to go. Each spin is one pick.`}</p>
+            <p className="hint">{picked === 0 ? `Spin for ${IPL ? "an IPL" : "a World Cup"} squad, then take one player from it.` : `${11 - picked} to go. Each spin is one pick.`}</p>
           </>
         )}
         {!reel && !squad && picked === 11 && <p className="hint">Your XI is set. No undos from here.</p>}
         {squad && (
           <div className="squad" style={{ "--team": primary, "--team-ink": primary === "#101418" ? secondary : primary } as React.CSSProperties}>
-            <div className="flagback" style={{ backgroundImage: `url("${FLAGS[squad.code]}")` }} />
+            <div className="flagback" style={{ backgroundImage: `url("${teamArt(squad.code)}")` }} />
             <div className="glow" />
             {!expert && (
               <button className="reroll" disabled={rerolls === 0} onClick={() => (setRerolls(rerolls - 1), spin())}>
@@ -206,7 +214,7 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h3V3Zm12 4v3a2 2 0 0 0 1-1.7V7h-1ZM5 7v1.3A2 2 0 0 0 6 10V7H5Z" />
                   </svg>
-                  World champions
+                  {IPL ? "IPL champions" : "World champions"}
                 </span>
               )}
               {expert && (
@@ -225,6 +233,7 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
                     className={`player${isPending ? " pending" : ""}${pending && !isPending ? " dim" : ""}${open ? "" : " taken"}`}
                     style={{ "--edge": player.wk ? "var(--pink)" : ROLE_EDGE[player.role], "--i": i } as React.CSSProperties}
                     disabled={!open}
+                    title={quotaFull(player) && !gone.has(person(player)) ? "Four overseas players already picked" : undefined}
                     onClick={() => {
                       const slots = openSlots(player, xi);
                       if (slots.length === 1) place(player, slots[0]);
@@ -236,6 +245,7 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
                       <div>
                         <span className={`tag ${player.wk ? "wk" : player.role}`}>{player.wk ? "WK" : ROLE_LABEL[player.role]}</span>
                         {player.cap && <span className="tag cap">Captain</span>}
+                        {player.o && <span className="tag os">Overseas</span>}
                         <span className="range">
                           {player.r[0]}–{player.r[1]}
                         </span>

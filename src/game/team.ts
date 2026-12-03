@@ -31,5 +31,8 @@ export function teamRatings(xi: XI): TeamRatings {
   };
 }
 
+export const OVERSEAS_MAX = 4;
+export const overseas = (xi: XI) => xi.filter((p) => p?.o).length;
+
 export const openSlots = (player: { r: [number, number] }, xi: XI) =>
   xi.map((taken, i) => (taken === null && i + 1 >= player.r[0] && i + 1 <= player.r[1] ? i + 1 : 0)).filter(Boolean);

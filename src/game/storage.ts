@@ -1,7 +1,8 @@
+import { IPL } from "./league";
 import type { Chase } from "./sim";
 import type { Difficulty, Pick } from "./types";
 
-const KEY = "chase300.career.v1";
+const KEY = IPL ? "chase300.ipl.career.v1" : "chase300.career.v1";
 
 export interface Entry {
   when: number;

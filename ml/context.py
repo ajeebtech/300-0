@@ -48,8 +48,8 @@ def features(balls):
     return frame[FEATURES]
 
 
-def main():
-    balls = pd.read_pickle(DATA / "balls.pkl")
+def main(data=DATA):
+    balls = pd.read_pickle(data / "balls.pkl")
     everything = features(balls)
     folds = list(GroupKFold(n_splits=5).split(everything, groups=balls["match"]))
     report = []
@@ -74,8 +74,8 @@ def main():
             score, baseline, metric = log_loss(y[mask], expected[mask]), log_loss(y[mask], base), "logloss"
         report.append({"target": target, "metric": metric, "model": round(score, 5), "mean_only": round(baseline, 5), "gain_pct": round(100 * (1 - score / baseline), 2)})
         print(report[-1])
-    balls.to_pickle(DATA / "balls_expected.pkl")
-    pd.DataFrame(report).to_json(DATA / "context_report.json", orient="records", indent=2)
+    balls.to_pickle(data / "balls_expected.pkl")
+    pd.DataFrame(report).to_json(data / "context_report.json", orient="records", indent=2)
 
 
 if __name__ == "__main__":

@@ -2173,3 +2173,62 @@ p {
     transition: none !important;
   }
 }
+
+.edition-mark {
+  margin-left: 6px;
+  padding: 1px 6px 2px;
+  border-radius: 4px;
+  background: var(--gold);
+  color: #10131c;
+  font-style: normal;
+  font-size: 15px;
+  vertical-align: 3px;
+}
+
+a.chip.edition {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: var(--cream);
+  text-decoration: none;
+}
+
+a.chip.edition::before {
+  content: "Play ";
+  color: rgba(255, 255, 255, 0.6);
+}
+
+a.chip.edition:hover {
+  border-color: var(--gold);
+}
+
+.tag.os { color: var(--purple); }
+.need.os { color: var(--purple); }
+.need.os b { font-weight: 800; }
+.need.os.full { color: var(--orange); }
+
+.slot .origin .os {
+  margin-left: 5px;
+  font-style: normal;
+  color: var(--purple);
+}
+
+@media (max-width: 520px) {
+  .needs {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .need {
+    gap: 6px;
+    padding: 6px 8px 6px 10px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+}
+
+.slot .crest {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}

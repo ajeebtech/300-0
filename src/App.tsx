@@ -7,6 +7,7 @@ import { Stadium } from "./components/Stadium";
 import { newSeed } from "./game/rng";
 import { simulate, type Chase } from "./game/sim";
 import { setSound, soundOn } from "./game/sound";
+import { IPL } from "./game/league";
 import { recordChase } from "./game/storage";
 import type { Difficulty, Pick } from "./game/types";
 
@@ -42,8 +43,14 @@ export function App() {
       <header className="topbar">
         <button className="wordmark" onClick={() => setScreen({ name: "home" })} aria-label="The Chase 300, home">
           THECHASE<span>300</span>
+          {IPL && <em className="edition-mark">IPL</em>}
         </button>
         <div className="topbar-actions">
+          {screen.name === "home" && (
+            <a className="chip edition" href={IPL ? "/" : "/ipl"}>
+              {IPL ? "World Cup" : "IPL"}
+            </a>
+          )}
           {screen.name !== "home" && <span className="chip">{difficulty}</span>}
           <button
             className="icon-button"

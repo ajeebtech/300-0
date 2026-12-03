@@ -1,0 +1,162 @@
+{
+ "context": [
+  {
+   "target": "runs_bat",
+   "metric": "mse",
+   "model": 2.75119,
+   "mean_only": 2.8059,
+   "gain_pct": 1.95
+  },
+  {
+   "target": "out_striker",
+   "metric": "logloss",
+   "model": 0.19601,
+   "mean_only": 0.19597,
+   "gain_pct": -0.02
+  },
+  {
+   "target": "six",
+   "metric": "logloss",
+   "model": 0.20637,
+   "mean_only": 0.21348,
+   "gain_pct": 3.33
+  },
+  {
+   "target": "conceded",
+   "metric": "mse",
+   "model": 2.68715,
+   "mean_only": 2.73766,
+   "gain_pct": 1.84
+  },
+  {
+   "target": "bowler_wicket",
+   "metric": "logloss",
+   "model": 0.18245,
+   "mean_only": 0.18517,
+   "gain_pct": 1.47
+  }
+ ],
+ "validation": {
+  "runs_bat": {
+   "100": 0.5664,
+   "200": 0.6174,
+   "400": 0.6085,
+   "800": 0.5626,
+   "1600": 0.5103,
+   "3200": 0.4698
+  },
+  "out_striker": {
+   "100": 0.2768,
+   "200": 0.3294,
+   "400": 0.347,
+   "800": 0.3427,
+   "1600": 0.3306,
+   "3200": 0.3196
+  },
+  "six": {
+   "100": 0.5423,
+   "200": 0.5491,
+   "400": 0.4936,
+   "800": 0.4056,
+   "1600": 0.3211,
+   "3200": 0.2596
+  },
+  "conceded": {
+   "100": 0.5303,
+   "200": 0.584,
+   "400": 0.5794,
+   "800": 0.5376,
+   "1600": 0.4879,
+   "3200": 0.4488
+  },
+  "bowler_wicket": {
+   "100": -0.0467,
+   "200": 0.0071,
+   "400": 0.0246,
+   "800": 0.0192,
+   "1600": 0.0059,
+   "3200": -0.0062
+  }
+ },
+ "penalties": {
+  "runs_bat": 200,
+  "out_striker": 400,
+  "six": 200,
+  "conceded": 200,
+  "bowler_wicket": 400
+ },
+ "means": {
+  "runs_bat": 1.3344546110064897,
+  "out_striker": 0.04913786464860021,
+  "six": 0.055175962420279605,
+  "conceded": 1.3340269389660877,
+  "bowler_wicket": 0.045541130814022335
+ },
+ "records": {
+  "totals": [
+   {
+    "runs": 287,
+    "wickets": 3,
+    "team": "Sunrisers Hyderabad",
+    "against": "Royal Challengers Bengaluru",
+    "year": 2024,
+    "overs": "20.0"
+   },
+   {
+    "runs": 286,
+    "wickets": 6,
+    "team": "Sunrisers Hyderabad",
+    "against": "Rajasthan Royals",
+    "year": 2025,
+    "overs": "20.0"
+   },
+   {
+    "runs": 278,
+    "wickets": 3,
+    "team": "Sunrisers Hyderabad",
+    "against": "Kolkata Knight Riders",
+    "year": 2025,
+    "overs": "20.0"
+   }
+  ],
+  "chase": {
+   "runs": 265,
+   "wickets": 4,
+   "team": "Punjab Kings",
+   "against": "Delhi Capitals",
+   "year": 2026,
+   "overs": "18.5"
+  }
+ },
+ "counts": {
+  "squads": 166,
+  "cards": 3354,
+  "teams": 17,
+  "editions": [
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025,
+   2026
+  ]
+ },
+ "matches": {
+  "all": 1243,
+  "fitted": 1243,
+  "deliveries": 295557
+ }
+}

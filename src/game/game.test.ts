@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import iplSquadsJson from "../data/ipl/squads.json";
 import squadsJson from "../data/squads.json";
 import { buildFeed } from "./feed";
 import { BALLS, simulate, TARGET } from "./sim";
-import { openSlots, teamRatings } from "./team";
+import { openSlots, overseas, teamRatings } from "./team";
 import type { Pick, Squad, XI } from "./types";
 
 const squads = squadsJson as unknown as Squad[];
+const iplSquads = iplSquadsJson as unknown as Squad[];
 
 const card = (overrides: Partial<Pick>): Pick => ({
   id: "x", n: "X", r: [1, 11], b: 80, p: 80, bl: 6, role: "bat", team: "T", code: "T", year: 2024,
@@ -81,3 +83,28 @@ test("every squad card is drawable", () => {
     }
   }
 });
+
+test("every IPL squad card is drawable and overseas players are marked", () => {
+  for (const squad of iplSquads) {
+    assert.ok(squad.players.length >= 11, squad.id);
+    assert.ok(squad.players.some((p) => p.wk), `${squad.id} has no keeper`);
+    assert.ok(squad.players.filter((p) => !p.o).length >= 7, `${squad.id} has too few Indian players`);
+    for (const p of squad.players) {
+      assert.ok(p.r[0] >= 1 && p.r[1] <= 11 && p.r[1] - p.r[0] >= 2, `${p.n} range`);
+      for (const rating of [p.b, p.p, p.bl]) assert.ok(rating >= 1 && rating <= 99, `${p.n} rating`);
+    }
+  }
+  const named = (n: string) => iplSquads.flatMap((s) => s.players).filter((p) => p.n === n);
+  assert.ok(named("Rashid Khan").every((p) => p.o));
+  assert.ok(named("AB de Villiers").every((p) => p.o));
+  assert.ok(named("Virat Kohli").length > 0 && named("Virat Kohli").every((p) => !p.o));
+});
+
+test("the overseas count only counts overseas picks", () => {
+  const xi: XI = Array(11).fill(null);
+  xi[0] = card({ o: true });
+  xi[1] = card({});
+  xi[5] = card({ o: true });
+  assert.equal(overseas(xi), 2);
+});
+
