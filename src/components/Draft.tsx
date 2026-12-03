@@ -124,7 +124,13 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
                     {teamIcon(player.code) && <img className="crest" src={teamIcon(player.code)} alt="" />}
                     <span className="origin">
                       {player.code} <i>{seasonLabel(player.year)}</i>
-                      {player.o && <em className="os">OS</em>}
+                      {player.o && (
+                        <em className="os" title="Overseas" aria-label="Overseas">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
+                          </svg>
+                        </em>
+                      )}
                     </span>
                     <span className={`tag ${player.wk ? "wk" : player.role}`}>{player.wk ? "WK" : ROLE_SHORT[player.role]}</span>
                   </>
@@ -233,7 +239,7 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
                     className={`player${isPending ? " pending" : ""}${pending && !isPending ? " dim" : ""}${open ? "" : " taken"}`}
                     style={{ "--edge": player.wk ? "var(--pink)" : ROLE_EDGE[player.role], "--i": i } as React.CSSProperties}
                     disabled={!open}
-                    title={quotaFull(player) && !gone.has(person(player)) ? "Four overseas players already picked" : undefined}
+                    title={quotaFull(player) && !gone.has(person(player)) ? `All ${OVERSEAS_MAX} overseas places are taken` : undefined}
                     onClick={() => {
                       const slots = openSlots(player, xi);
                       if (slots.length === 1) place(player, slots[0]);

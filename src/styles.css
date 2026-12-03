@@ -2226,9 +2226,22 @@ a.chip.edition {
 .need.os.full { color: var(--orange); }
 
 .slot .origin .os {
-  margin-left: 5px;
-  font-style: normal;
-  color: var(--purple);
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  vertical-align: -4px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1a1404;
+}
+
+.slot .origin .os svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  transform: rotate(45deg);
 }
 
 @media (max-width: 520px) {
