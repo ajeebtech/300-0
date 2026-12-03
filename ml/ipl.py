@@ -3,7 +3,7 @@
 The same models as the World Cup cards, fitted on IPL deliveries only: context
 models for what an average IPL player does in a match state, then the ridge
 plus-minus fit per season (the three seasons before, the season itself at
-triple weight, and the one after). Writes src/data/ipl/squads.json.
+ten times their weight, and the one after). Writes src/data/ipl/squads.json.
 
 Run after fetch.py and dataset.py (it borrows their T20I appearances to tell
 overseas players apart) with the season pages already in ml/data/ipl/raw.
@@ -49,6 +49,13 @@ INDIAN = {"S Sohal", "AD Nath", "S Rana", "Harpreet Singh", "Jaskaran Singh", "H
 # Keepers for the few franchise seasons where nobody made a stumping.
 KEEPERS = {"Rahmanullah Gurbaz", "Abishek Porel"}
 OVERSEAS_MAX = 4
+# An IPL season is fourteen or more games, so the season itself carries most of each
+# card rather than being blended back towards a player's usual level, which held
+# peak seasons down and Indian regulars, who play every year, most of all.
+SEASON_WEIGHT = 10.0
+# BAT is log(average) + 0.5 log(strike rate): runs per dismissal, with credit for how
+# fast they come, so a big hitter is no longer rated as a poor batter.
+RUNS_WEIGHT = 1.5
 
 # Seasons whose Wikipedia franchise page is missing or names no usable captain.
 CAPTAINS = {
@@ -104,6 +111,7 @@ def build_dataset():
 
 
 def fit():
+    ratings.TOURNAMENT_WEIGHT = SEASON_WEIGHT
     balls = pd.read_pickle(DATA / "balls_expected.pkl")
     appearances = pd.read_pickle(DATA / "appearances.pkl")
     venues = {path.stem: json.loads(path.read_text())["info"].get("venue", "unknown") for path in (RAW / "matches").glob("*.json")}
@@ -119,7 +127,7 @@ def fit():
         cards += ratings.fit_edition(balls, appearances, season, start, end, best)
         print("fitted", season, flush=True)
     means = {t: float(balls.loc[balls["faced"] if t in ratings.BAT_TARGETS else slice(None), t].mean()) for t in ratings.BAT_TARGETS + ratings.BOWL_TARGETS}
-    cards = ratings.rate(pd.DataFrame(cards), means)
+    cards = ratings.rate(pd.DataFrame(cards), means, RUNS_WEIGHT)
     cards.to_csv(DATA / "cards.csv", index=False)
     report = {"context": json.loads((DATA / "context_report.json").read_text()), "validation": table, "penalties": best, "means": means}
     (DATA / "fit_report.json").write_text(json.dumps(report, indent=1) + "\n")

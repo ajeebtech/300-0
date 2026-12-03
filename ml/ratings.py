@@ -216,14 +216,14 @@ def zscore(values, reference):
     return (values - values[reference].mean()) / values[reference].std()
 
 
-def rate(cards, means):
+def rate(cards, means, runs_weight=0.5):
     batters = (cards["position"] <= 7.5).to_numpy()
     bowlers = (cards["overs_per_match"] >= 2.5).to_numpy()
     runs = (means["runs_bat"] + cards["e_run"]).clip(lower=0.3)
     outs = (means["out_striker"] + cards["e_out"]).clip(lower=0.012)
     cards["proj_sr"] = 100 * runs
     cards["proj_avg"] = runs / outs
-    survival = 0.5 * np.log(runs) - np.log(outs)
+    survival = runs_weight * np.log(runs) - np.log(outs)
     power = 0.7 * zscore(cards["e_run"], batters) + 0.3 * zscore(cards["e_six"], batters)
     conceded = (means["conceded"] + cards["e_conc"]).clip(lower=0.5)
     wickets = (means["bowler_wicket"] + cards["e_wkt"]).clip(lower=0.01)

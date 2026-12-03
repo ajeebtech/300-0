@@ -169,8 +169,11 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
           <div className="trio">
             <div>
               <small>BAT</small>
-              <h3>Survival</h3>
-              <p>How long he stays in. Only the seven you place at one to seven count towards your Batting.</p>
+              <h3>{IPL ? "Batting" : "Survival"}</h3>
+              <p>
+                {IPL ? "Runs per dismissal, with credit for how fast they come." : "How long he stays in."} Only the seven you place at one to seven count towards
+                your Batting.
+              </p>
             </div>
             <div>
               <small>POW</small>
@@ -210,7 +213,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
             every ball's result against that expectation by who batted, who bowled, the teams, the ground and the batting position, all at once. Runs off a strong attack count for
             more, and a player with a handful of balls is pulled back towards his team and position.{" "}
             {IPL
-              ? "Balls in the season itself count three times as much as the three seasons before it and the one after."
+              ? "Balls in the season itself count ten times as much as the three seasons before it and the one after, so a card is mostly that season."
               : "Balls at the World Cup itself count three times as much as the matches around it."}
           </p>
           <table className="model-table">
