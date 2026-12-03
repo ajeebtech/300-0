@@ -22,6 +22,14 @@ const COPY = {
     odds: "four",
     tail: "Cummins",
   },
+  cpl: {
+    spin: "The wheel lands on one real CPL squad: Jamaica Tallawahs 2013, Trinbago Knight Riders 2017, Saint Lucia Kings 2024. Every team, every season. ",
+    card: "Every card is that player in that CPL season, so Pollard 2015 and Pollard 2025 are different cards.",
+    home: "West Indian",
+    cap: "four",
+    odds: "five",
+    tail: "Tahir",
+  },
 }[LEAGUE];
 
 function Emblem() {

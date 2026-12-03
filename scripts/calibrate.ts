@@ -3,10 +3,11 @@
  *
  * Prints how flat XIs of a given rating score, then lets two bots draft
  * thousands of sides from the real squads so the win rate a careful player
- * can expect is measured rather than guessed. npm run calibrate -- ipl (or bbl)
+ * can expect is measured rather than guessed. npm run calibrate -- ipl (or bbl, cpl)
  * drafts from that league's squads under its overseas cap.
  */
 import bblSquadsJson from "../src/data/bbl/squads.json";
+import cplSquadsJson from "../src/data/cpl/squads.json";
 import iplSquadsJson from "../src/data/ipl/squads.json";
 import squadsJson from "../src/data/squads.json";
 import { mulberry32 } from "../src/game/rng";
@@ -14,9 +15,9 @@ import { simulate } from "../src/game/sim";
 import { openSlots, overseas, teamRatings } from "../src/game/team";
 import type { Pick, Player, Squad, XI } from "../src/game/types";
 
-const league = process.argv.includes("ipl") ? "ipl" : process.argv.includes("bbl") ? "bbl" : "wc";
-const squads = { wc: squadsJson, ipl: iplSquadsJson, bbl: bblSquadsJson }[league] as unknown as Squad[];
-const OVERSEAS_MAX = { wc: 11, ipl: 4, bbl: 3 }[league];
+const league = (["ipl", "bbl", "cpl"] as const).find((key) => process.argv.includes(key)) ?? "wc";
+const squads = { wc: squadsJson, ipl: iplSquadsJson, bbl: bblSquadsJson, cpl: cplSquadsJson }[league] as unknown as Squad[];
+const OVERSEAS_MAX = { wc: 11, ipl: 4, bbl: 3, cpl: 4 }[league];
 const rng = mulberry32(20260300);
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const quantile = (xs: number[], q: number) => [...xs].sort((a, b) => a - b)[Math.floor(q * (xs.length - 1))];

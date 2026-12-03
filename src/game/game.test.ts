@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import bblSquadsJson from "../data/bbl/squads.json";
+import cplSquadsJson from "../data/cpl/squads.json";
 import iplSquadsJson from "../data/ipl/squads.json";
 import squadsJson from "../data/squads.json";
 import { buildFeed } from "./feed";
@@ -11,6 +12,7 @@ import type { Pick, Squad, XI } from "./types";
 const squads = squadsJson as unknown as Squad[];
 const iplSquads = iplSquadsJson as unknown as Squad[];
 const bblSquads = bblSquadsJson as unknown as Squad[];
+const cplSquads = cplSquadsJson as unknown as Squad[];
 
 const card = (overrides: Partial<Pick>): Pick => ({
   id: "x", n: "X", r: [1, 11], b: 80, p: 80, bl: 6, role: "bat", team: "T", code: "T", year: 2024,
@@ -117,7 +119,27 @@ test("every BBL squad card is drawable and overseas players are marked", () => {
   assert.ok(named("Rashid Khan").length > 0 && named("Rashid Khan").every((p) => p.o));
   assert.ok(named("Glenn Maxwell").length > 0 && named("Glenn Maxwell").every((p) => !p.o));
   assert.ok(named("Johan Botha").every((p) => !p.o));
-  assert.ok(!bblSquads.some((s) => squads.some((w) => w.code === s.code)), "BBL codes clash with a country");
+});
+
+test("every CPL squad card is drawable and overseas players are marked", () => {
+  for (const squad of cplSquads) {
+    assert.ok(squad.players.length >= 11, squad.id);
+    assert.ok(squad.players.some((p) => p.wk), `${squad.id} has no keeper`);
+    assert.ok(squad.players.some((p) => p.cap), `${squad.id} has no captain`);
+    assert.ok(squad.players.filter((p) => !p.o).length >= 7, `${squad.id} has too few West Indian players`);
+    for (const p of squad.players) {
+      assert.ok(p.r[0] >= 1 && p.r[1] <= 11 && p.r[1] - p.r[0] >= 2, `${p.n} range`);
+      for (const rating of [p.b, p.p, p.bl]) assert.ok(rating >= 1 && rating <= 99, `${p.n} rating`);
+    }
+  }
+  const named = (n: string) => cplSquads.flatMap((s) => s.players).filter((p) => p.n === n);
+  assert.ok(named("Imran Tahir").length > 0 && named("Imran Tahir").every((p) => p.o));
+  assert.ok(named("Kieron Pollard").length > 0 && named("Kieron Pollard").every((p) => !p.o));
+});
+
+test("no two editions share a team code", () => {
+  const codes = [squads, iplSquads, bblSquads, cplSquads].map((league) => new Set(league.map((s) => s.code)));
+  codes.forEach((a, i) => codes.slice(i + 1).forEach((b) => assert.deepEqual([...a].filter((code) => b.has(code)), [])));
 });
 
 test("the overseas count only counts overseas picks", () => {

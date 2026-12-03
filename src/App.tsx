@@ -50,7 +50,14 @@ export function App() {
             <nav className="editions">
               {EDITIONS.filter((e) => e.key !== LEAGUE).map((e) => (
                 <a key={e.key} className="chip edition" href={e.path}>
-                  {e.label}
+                  {e.short ? (
+                    <>
+                      <span className="long">{e.label}</span>
+                      <span className="short">{e.short}</span>
+                    </>
+                  ) : (
+                    e.label
+                  )}
                 </a>
               ))}
             </nav>

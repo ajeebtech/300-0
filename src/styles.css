@@ -2209,6 +2209,10 @@ a.chip.edition {
   white-space: nowrap;
 }
 
+a.chip.edition .short {
+  display: none;
+}
+
 @media (max-width: 560px) {
   a.chip.edition {
     padding: 5px 8px;
@@ -2217,6 +2221,14 @@ a.chip.edition {
 
   a.chip.edition::before {
     content: none;
+  }
+
+  a.chip.edition .long {
+    display: none;
+  }
+
+  a.chip.edition .short {
+    display: inline;
   }
 }
 
