@@ -185,7 +185,9 @@ def export():
     finals = innings[innings["date"] == innings.groupby("edition")["date"].transform("max")]
     champions = finals.groupby("edition")["winner"].first().to_dict()
     kept = appearances.groupby(["edition", "team", "player"])["kept"].any()
-    kept_ever = appearances.groupby("player")["kept"].sum()
+    # Cricsheet only shows a keeper through his stumpings, so anyone with one in the IPL
+    # or in a T20I counts as a keeper in every season.
+    kept_ever = appearances.groupby("player")["kept"].sum().add(t20.groupby("player")["kept"].sum(), fill_value=0)
 
     def overseas(pid, cricsheet):
         if cricsheet in INDIAN:
@@ -207,10 +209,7 @@ def export():
         captain = leaders.get((season, team), "")
         scored = {pid: wc_squads.score(cricsheet, alternates[pid], captain) for pid, cricsheet in side[["player", "cricsheet"]].values} if captain else {}
         skipper = max(scored, key=scored.get) if scored and max(scored.values()) >= 60 else None
-        keepers = {pid for pid in side["player"] if kept.get((season, team, pid), False)}
-        if not keepers:
-            stumpers = side[side["player"].map(kept_ever).fillna(0) > 0]
-            keepers = set(stumpers.nlargest(1, "games")["player"]) if len(stumpers) else set()
+        keepers = {pid for pid in side["player"] if kept.get((season, team, pid), False) or kept_ever.get(pid, 0) > 0}
         if not keepers:
             keepers = set(side.loc[side["cricsheet"].isin(KEEPERS), "player"])
         players = []
