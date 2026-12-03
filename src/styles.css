@@ -2233,8 +2233,8 @@ a.chip.edition {
   margin-left: 6px;
   vertical-align: -4px;
   border-radius: 50%;
-  background: var(--purple);
-  color: #160a26;
+  background: var(--gold);
+  color: #1a1404;
 }
 
 .slot .origin .os svg {
