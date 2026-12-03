@@ -27,12 +27,14 @@ RAW = DATA / "raw"
 OUT = HERE.parent / "src" / "data" / "ipl"
 
 TEAM_CODES = {
-    "Chennai Super Kings": "CSK", "Deccan Chargers": "DEC", "Delhi Capitals": "DC", "Delhi Daredevils": "DD",
-    "Gujarat Lions": "GL", "Gujarat Titans": "GT", "Kings XI Punjab": "KXIP", "Kochi Tuskers Kerala": "KTK",
+    "Chennai Super Kings": "CSK", "Deccan Chargers": "DEC", "Delhi Capitals": "DC", "Delhi Daredevils": "DC",
+    "Gujarat Lions": "GL", "Gujarat Titans": "GT", "Kings XI Punjab": "PBKS", "Kochi Tuskers Kerala": "KTK",
     "Kolkata Knight Riders": "KKR", "Lucknow Super Giants": "LSG", "Mumbai Indians": "MI", "Pune Warriors": "PWI",
     "Punjab Kings": "PBKS", "Rajasthan Royals": "RR", "Rising Pune Supergiant": "RPS", "Rising Pune Supergiants": "RPS",
     "Royal Challengers Bangalore": "RCB", "Royal Challengers Bengaluru": "RCB", "Sunrisers Hyderabad": "SRH",
 }
+# Renamed franchises play under their current name in every season.
+CURRENT_NAME = {"Delhi Daredevils": "Delhi Capitals", "Kings XI Punjab": "Punjab Kings"}
 # Overseas players Cricsheet's T20I data cannot place: Afghanistan's internationals are withheld,
 # and a few played no T20I at all. Keyed by Cricsheet name.
 OVERSEAS_EXTRA = {
@@ -217,7 +219,7 @@ def export():
             no_captain.append((season, team, captain))
         if not keepers:
             no_keeper.append((season, team))
-        squad = {"id": f"{TEAM_CODES[team].lower()}{season}", "team": team, "code": TEAM_CODES[team], "year": int(season), "players": players}
+        squad = {"id": f"{TEAM_CODES[team].lower()}{season}", "team": CURRENT_NAME.get(team, team), "code": TEAM_CODES[team], "year": int(season), "players": players}
         if champion:
             squad["champion"] = True
         squads.append(squad)
@@ -225,7 +227,7 @@ def export():
     totals = innings.sort_values("runs", ascending=False).head(3)
     chases = innings[(innings["innings"] == 2) & (innings["winner"] == innings["bat_team"])].sort_values("runs", ascending=False).head(1)
     record = lambda row: {
-        "runs": int(row.runs), "wickets": int(row.wickets), "team": row.bat_team, "against": row.bowl_team,
+        "runs": int(row.runs), "wickets": int(row.wickets), "team": CURRENT_NAME.get(row.bat_team, row.bat_team), "against": CURRENT_NAME.get(row.bowl_team, row.bowl_team),
         "year": int(row.edition), "overs": f"{row.balls // 6}.{row.balls % 6}",
     }
     balls = pd.read_pickle(DATA / "balls.pkl")
