@@ -5,7 +5,7 @@ import cplSquadsJson from "../data/cpl/squads.json";
 import iplSquadsJson from "../data/ipl/squads.json";
 import squadsJson from "../data/squads.json";
 import { buildFeed } from "./feed";
-import { chaseable } from "./grades";
+import { chaseable, setLadder } from "./grades";
 import { BALLS, simulate, TARGET } from "./sim";
 import { openSlots, overseas, teamRatings } from "./team";
 import type { Pick, Squad, XI } from "./types";
@@ -76,6 +76,10 @@ test("two legendary departments and a world-class third always chase 300, and no
     assert.equal(chaseable(teamRatings(side)), wins, `${bat}/${pow}/${bwl}`);
     for (let seed = 0; seed < 50; seed++) assert.equal(simulate(side, seed).won, wins, `${bat}/${pow}/${bwl} seed ${seed}`);
   }
+  setLadder("wc");
+  assert.equal(chaseable(teamRatings(xi(87.5, 89, 88))), true);
+  setLadder("club");
+  assert.equal(chaseable(teamRatings(xi(87.5, 89, 88))), false);
 });
 
 test("a stronger XI scores more on average", () => {

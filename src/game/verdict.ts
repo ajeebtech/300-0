@@ -1,5 +1,5 @@
 import { BALLS, TARGET, type Chase } from "./sim";
-import { grade, PASS } from "./grades";
+import { grade } from "./grades";
 import { BOWLERS_NEEDED } from "./team";
 
 export function ratingClass(value: number) {
@@ -38,7 +38,7 @@ export function dressingRoom(chase: Chase) {
   }
   if (ratings.bowlers < BOWLERS_NEEDED)
     return `Only ${ratings.bowlers} genuine bowler${ratings.bowlers === 1 ? "" : "s"} in the XI. A side that cannot field an attack has no belief in the dugout, and the chase sank with it.`;
-  const short = (["bat", "pow", "bwl"] as const).filter((d) => ratings[d] < PASS[d]);
+  const short = (["bat", "pow", "bwl"] as const).filter((d) => !grade(d, ratings[d]).pass);
   const leaders = !ratings.keeper && !ratings.captain ? " Going in without a keeper or a captain cost a little more." : !ratings.keeper ? " Going in without a keeper cost a little more." : !ratings.captain ? " Going in without a captain cost a little more." : "";
   if (!short.length) return "No department let this side down, and it still fell short. Three hundred wants at least two of them legendary." + leaders;
   const line = {

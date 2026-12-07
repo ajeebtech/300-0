@@ -285,8 +285,8 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
           <details>
             <summary>Can you actually chase 300?</summary>
             <p>
-              Yes, and the bar is fixed. Get two departments to Legendary and the third to World Class, with four proper bowlers, and the chase is yours. Anything less falls
-              short. A bot that always takes the best card on offer clears that bar {COPY ? COPY.odds : "about once in a thousand drafts"}.
+              Yes, and the bar is fixed. Get two departments to Legendary and the third to World Class, with at least three real bowlers, and the chase is yours. Anything less falls
+              short. A bot that always takes the best card on offer clears that bar {COPY ? COPY.odds : "about three times in a hundred drafts"}.
             </p>
           </details>
           <details>

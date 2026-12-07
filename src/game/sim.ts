@@ -90,23 +90,25 @@ const clamp = (value: number, lo: number, hi: number) => Math.max(lo, Math.min(h
 /**
  * The chase follows the grades: a side that is legendary in two departments and world class
  * in the third always gets there, and any other side never does. The innings is played ball
- * by ball from the seed, and replayed from the next seed until it lands on that side of 300,
- * so the same seed always tells the same story.
+ * by ball from the seed. If it lands on the wrong side of 300, it is replayed from the next
+ * seed with the dressing room a little more (or less) sure of itself each time, so even a
+ * side only just over the bar finds its way home, and the same seed always tells the same story.
  */
 export function simulate(xi: Pick[], seed: number): Chase {
   const wins = chaseable(teamRatings(xi));
-  let chase = play(xi, seed);
-  for (let attempt = 1; chase.won !== wins && attempt < 500; attempt++) chase = play(xi, (seed + attempt * 0x9e3779b9) >>> 0);
+  let chase = play(xi, seed, 0);
+  for (let attempt = 1; chase.won !== wins; attempt++) chase = play(xi, (seed + attempt * 0x9e3779b9) >>> 0, (wins ? 0.1 : -0.1) * attempt);
   return { ...chase, seed };
 }
 
-function play(xi: Pick[], seed: number): Chase {
+function play(xi: Pick[], seed: number, lift: number): Chase {
   const rng = mulberry32(seed);
   const ratings = teamRatings(xi);
   const t = TUNING;
   const morale =
     clamp((ratings.bwl - t.moraleCentre) * t.moralePerPoint, t.moraleMin, t.moraleMax) -
-    (ratings.bowlers < BOWLERS_NEEDED ? t.tooFewBowlers : 0);
+    (ratings.bowlers < BOWLERS_NEEDED ? t.tooFewBowlers : 0) +
+    lift;
   const leadership = (ratings.keeper ? 0 : t.noKeeper) + (ratings.captain ? 0 : t.noCaptain);
   const card: Innings[] = xi.map(() => ({ runs: 0, balls: 0, fours: 0, sixes: 0, out: null, batted: false }));
   const balls: Ball[] = [];
