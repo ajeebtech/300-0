@@ -19,7 +19,7 @@ import type { Pick, Player, Squad, XI } from "../src/game/types";
 const league = (["ipl", "bbl", "cpl"] as const).find((key) => process.argv.includes(key)) ?? "wc";
 const squads = { wc: squadsJson, ipl: iplSquadsJson, bbl: bblSquadsJson, cpl: cplSquadsJson }[league] as unknown as Squad[];
 const OVERSEAS_MAX = { wc: 11, ipl: 4, bbl: 3, cpl: 4 }[league];
-setLadder(league === "wc" ? "wc" : "club");
+setLadder(league);
 const rng = mulberry32(20260300);
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const quantile = (xs: number[], q: number) => [...xs].sort((a, b) => a - b)[Math.floor(q * (xs.length - 1))];

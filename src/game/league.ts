@@ -8,7 +8,7 @@ export type LeagueKey = "wc" | "ipl" | "bbl" | "cpl";
 const path = window.location.pathname.replace(/\/+$/, "");
 export const LEAGUE: LeagueKey = path === "/ipl" ? "ipl" : path === "/bbl" ? "bbl" : path === "/cpl" ? "cpl" : "wc";
 export const CLUB = LEAGUE !== "wc";
-setLadder(CLUB ? "club" : "wc");
+setLadder(LEAGUE);
 export const EDITIONS: { key: LeagueKey; path: string; label: string; short?: string }[] = [
   { key: "wc", path: "/", label: "World Cup", short: "WC" },
   { key: "ipl", path: "/ipl", label: "IPL" },

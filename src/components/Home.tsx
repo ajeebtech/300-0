@@ -11,7 +11,6 @@ const COPY = {
     card: "Every card is that player in that IPL season, so Kohli 2016 and Kohli 2024 are different cards.",
     home: "Indian",
     cap: "four",
-    odds: "about twice in a hundred drafts",
     tail: "Bumrah",
   },
   bbl: {
@@ -19,7 +18,6 @@ const COPY = {
     card: "Every card is that player in that BBL season, so Maxwell 2015/16 and Maxwell 2022/23 are different cards.",
     home: "Australian",
     cap: "three",
-    odds: "about once in a hundred drafts",
     tail: "Cummins",
   },
   cpl: {
@@ -27,7 +25,6 @@ const COPY = {
     card: "Every card is that player in that CPL season, so Pollard 2015 and Pollard 2025 are different cards.",
     home: "West Indian",
     cap: "four",
-    odds: "about four times in a hundred drafts",
     tail: "Tahir",
   },
 }[LEAGUE];
@@ -286,7 +283,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
             <summary>Can you actually chase 300?</summary>
             <p>
               Yes, and the bar is fixed. Get two departments to Legendary and the third to World Class, with at least three real bowlers, and the chase is yours. Anything less falls
-              short. A bot that always takes the best card on offer clears that bar {COPY ? COPY.odds : "about three times in a hundred drafts"}.
+              short. A bot that always takes the best card on offer clears that bar about one draft in fifteen.
             </p>
           </details>
           <details>
