@@ -283,7 +283,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
             <summary>Can you actually chase 300?</summary>
             <p>
               Yes, and the bar is fixed. Get two departments to Legendary and the third to World Class, with at least three real bowlers, and the chase is yours. Anything less falls
-              short. A bot that always takes the best card on offer clears that bar about one draft in ten.
+              short. A bot that always takes the best card on offer clears that bar about one draft in fifteen.
             </p>
           </details>
           <details>

@@ -10,9 +10,9 @@ const LADDER: Record<Department, number[]> = {
 
 /**
  * How far each edition's grades sit below the ladder above. The pools differ in depth, so
- * each is lowered until a careful drafter clears the bar for 300 about one draft in ten.
+ * each is lowered until a careful drafter clears the bar for 300 about one draft in fifteen.
  */
-const DROP = { wc: 2.5, ipl: 1, bbl: 1.25, cpl: 0.75 };
+const DROP = { wc: 2.25, ipl: 0.75, bbl: 1, cpl: 0.5 };
 
 /** The cutoffs for each grade in the edition being played, from Legendary down. */
 const STEPS = { ...LADDER };

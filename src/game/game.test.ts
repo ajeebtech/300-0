@@ -77,9 +77,9 @@ test("two legendary departments and a world-class third always chase 300, and no
     for (let seed = 0; seed < 50; seed++) assert.equal(simulate(side, seed).won, wins, `${bat}/${pow}/${bwl} seed ${seed}`);
   }
   setLadder("wc");
-  assert.equal(chaseable(teamRatings(xi(86.5, 88, 87))), true);
+  assert.equal(chaseable(teamRatings(xi(86.5, 88.5, 87))), true);
   setLadder("ipl");
-  assert.equal(chaseable(teamRatings(xi(86.5, 88, 87))), false);
+  assert.equal(chaseable(teamRatings(xi(86.5, 88.5, 87))), false);
 });
 
 test("a stronger XI scores more on average", () => {
