@@ -4,7 +4,8 @@ import { seasonLabel } from "../game/league";
 import { BALLS, overs, TARGET, type Chase } from "../game/sim";
 import { teamColours } from "../game/teams";
 import type { Pick } from "../game/types";
-import { dressingRoom, grade, headline, margin, shareText } from "../game/verdict";
+import { grade } from "../game/grades";
+import { dressingRoom, headline, margin, shareText } from "../game/verdict";
 
 export function Result({ xi, chase, onAgain, onHome }: { xi: Pick[]; chase: Chase; onAgain: () => void; onHome: () => void }) {
   const [copied, setCopied] = useState(false);
