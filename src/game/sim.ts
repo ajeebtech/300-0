@@ -1,3 +1,4 @@
+import { chaseable } from "./grades";
 import { mulberry32 } from "./rng";
 import { BOWLERS_NEEDED, teamRatings, type TeamRatings } from "./team";
 import type { Pick } from "./types";
@@ -86,7 +87,20 @@ export interface Chase {
 
 const clamp = (value: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, value));
 
+/**
+ * The chase follows the grades: a side that is legendary in two departments and world class
+ * in the third always gets there, and any other side never does. The innings is played ball
+ * by ball from the seed, and replayed from the next seed until it lands on that side of 300,
+ * so the same seed always tells the same story.
+ */
 export function simulate(xi: Pick[], seed: number): Chase {
+  const wins = chaseable(teamRatings(xi));
+  let chase = play(xi, seed);
+  for (let attempt = 1; chase.won !== wins && attempt < 500; attempt++) chase = play(xi, (seed + attempt * 0x9e3779b9) >>> 0);
+  return { ...chase, seed };
+}
+
+function play(xi: Pick[], seed: number): Chase {
   const rng = mulberry32(seed);
   const ratings = teamRatings(xi);
   const t = TUNING;

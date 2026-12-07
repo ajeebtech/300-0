@@ -5,6 +5,7 @@ import cplSquadsJson from "../data/cpl/squads.json";
 import iplSquadsJson from "../data/ipl/squads.json";
 import squadsJson from "../data/squads.json";
 import { buildFeed } from "./feed";
+import { chaseable } from "./grades";
 import { BALLS, simulate, TARGET } from "./sim";
 import { openSlots, overseas, teamRatings } from "./team";
 import type { Pick, Squad, XI } from "./types";
@@ -64,6 +65,16 @@ test("every chase obeys the laws of the innings", () => {
     assert.equal(chase.card.reduce((sum, c) => sum + c.runs, 0) + chase.extras, chase.score);
     assert.equal(chase.card.reduce((sum, c) => sum + c.balls, 0), chase.legal);
     assert.equal(buildFeed(chase, xi).filter((item) => item.kind === "wicket").length, chase.wickets);
+  }
+});
+
+test("two legendary departments and a world-class third always chase 300, and nothing less does", () => {
+  const xi = (bat: number, pow: number, bwl: number) =>
+    Array.from({ length: 11 }, (_, i) => card({ b: i < 7 ? bat : 45, p: i < 7 ? pow : 62, bl: i < 7 ? 6 : bwl, wk: i === 0, cap: i === 0 }));
+  for (const [bat, pow, bwl, wins] of [[89, 91, 89.5, true], [87, 91, 91, true], [93, 93, 93, true], [86, 91, 91, false], [89, 91, 88, false], [90, 90, 90, false]] as const) {
+    const side = xi(bat, pow, bwl);
+    assert.equal(chaseable(teamRatings(side)), wins, `${bat}/${pow}/${bwl}`);
+    for (let seed = 0; seed < 50; seed++) assert.equal(simulate(side, seed).won, wins, `${bat}/${pow}/${bwl} seed ${seed}`);
   }
 });
 
