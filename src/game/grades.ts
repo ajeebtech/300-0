@@ -2,26 +2,22 @@ import { BOWLERS_NEEDED, type TeamRatings } from "./team";
 
 export type Department = "bat" | "pow" | "bwl";
 
-const LADDERS: Record<"club" | "wc", Record<Department, number[]>> = {
-  club: {
-    bat: [88.5, 86.5, 84.5, 83.5, 82],
-    pow: [90.5, 89, 86.5, 85.5, 83.5],
-    bwl: [90.5, 89, 86, 85, 82.5],
-  },
-  wc: {
-    bat: [87, 85, 83, 82, 80.5],
-    pow: [89, 87.5, 85, 84, 82],
-    bwl: [89, 87.5, 84.5, 83.5, 81],
-  },
+const LADDER: Record<Department, number[]> = {
+  bat: [88.5, 86.5, 84.5, 83.5, 82],
+  pow: [90.5, 89, 86.5, 85.5, 83.5],
+  bwl: [90.5, 89, 86, 85, 82.5],
 };
 
 /**
- * The cutoffs for each grade, from Legendary down. World Cup squads are thinner than a
- * league's, so its ladder sits a point and a half lower and a careful drafter clears the
- * bar for 300 about as often in either.
+ * How far each edition's grades sit below the ladder above. The pools differ in depth, so
+ * each is lowered until a careful drafter clears the bar for 300 about one draft in ten.
  */
-const STEPS = { ...LADDERS.club };
-export const setLadder = (edition: keyof typeof LADDERS) => Object.assign(STEPS, LADDERS[edition]);
+const DROP = { wc: 2.5, ipl: 1, bbl: 1.25, cpl: 0.75 };
+
+/** The cutoffs for each grade in the edition being played, from Legendary down. */
+const STEPS = { ...LADDER };
+export const setLadder = (edition: keyof typeof DROP) =>
+  (["bat", "pow", "bwl"] as const).forEach((d) => (STEPS[d] = LADDER[d].map((mark) => mark - DROP[edition])));
 const GRADES = [
   ["LEGENDARY", "#FFD23F"],
   ["WORLD CLASS", "#B57BFF"],
