@@ -60,3 +60,13 @@ export const TEAM_COLOURS: Record<string, [string, string]> = {
 };
 
 export const teamColours = (code: string) => TEAM_COLOURS[code] ?? ["#2aa567", "#f4f1e8"];
+
+/** Associate nations at the World Cup. The wheel lands on them a quarter as often as on a Full Member. */
+const ASSOCIATES = new Set(["CAN", "HKG", "ITA", "KEN", "NAM", "NED", "NEP", "OMA", "PNG", "SCO", "UAE", "UGA", "USA"]);
+const ASSOCIATE_WEIGHT = 0.25;
+
+export function drawSquad<T extends { code: string }>(pool: T[], random: () => number): T {
+  const weight = (squad: T) => (ASSOCIATES.has(squad.code) ? ASSOCIATE_WEIGHT : 1);
+  let roll = random() * pool.reduce((sum, squad) => sum + weight(squad), 0);
+  return pool.find((squad) => (roll -= weight(squad)) < 0) ?? pool[pool.length - 1];
+}
