@@ -14,6 +14,7 @@ import { mulberry32 } from "../src/game/rng";
 import { setLadder } from "../src/game/grades";
 import { simulate } from "../src/game/sim";
 import { openSlots, overseas, teamRatings } from "../src/game/team";
+import { drawSquad } from "../src/game/teams";
 import type { Pick, Player, Squad, XI } from "../src/game/types";
 
 const league = (["ipl", "bbl", "cpl"] as const).find((key) => process.argv.includes(key)) ?? "wc";
@@ -62,7 +63,7 @@ function draft(smart: boolean, rerolls: number): Pick[] {
   const used = new Set<string>();
   for (let pick = 0; pick < 11; pick++) {
     for (;;) {
-      const squad = squads[Math.floor(rng() * squads.length)];
+      const squad = drawSquad(squads, rng);
       const options = squad.players
         .filter((p) => !used.has(p.id.split("-")[1]) && !(p.o && overseas(xi) >= OVERSEAS_MAX))
         .flatMap((p) => openSlots(p, xi).map((slot) => ({ p, slot, v: smart ? value(p, slot, xi) : rng() })));

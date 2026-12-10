@@ -8,6 +8,7 @@ import { buildFeed } from "./feed";
 import { chaseable, setLadder } from "./grades";
 import { BALLS, simulate, TARGET } from "./sim";
 import { openSlots, overseas, teamRatings } from "./team";
+import { drawSquad } from "./teams";
 import type { Pick, Squad, XI } from "./types";
 
 const squads = squadsJson as unknown as Squad[];
@@ -77,9 +78,9 @@ test("two legendary departments and a world-class third always chase 300, and no
     for (let seed = 0; seed < 50; seed++) assert.equal(simulate(side, seed).won, wins, `${bat}/${pow}/${bwl} seed ${seed}`);
   }
   setLadder("wc");
-  assert.equal(chaseable(teamRatings(xi(86.5, 88.5, 87))), true);
+  assert.equal(chaseable(teamRatings(xi(87.5, 89.5, 88))), true);
   setLadder("ipl");
-  assert.equal(chaseable(teamRatings(xi(86.5, 88.5, 87))), false);
+  assert.equal(chaseable(teamRatings(xi(87.5, 89.5, 88))), false);
 });
 
 test("a stronger XI scores more on average", () => {
@@ -155,6 +156,14 @@ test("every CPL squad card is drawable and overseas players are marked", () => {
 test("no two editions share a team code", () => {
   const codes = [squads, iplSquads, bblSquads, cplSquads].map((league) => new Set(league.map((s) => s.code)));
   codes.forEach((a, i) => codes.slice(i + 1).forEach((b) => assert.deepEqual([...a].filter((code) => b.has(code)), [])));
+});
+
+test("the World Cup wheel lands on associate nations a quarter as often", () => {
+  const pool = [{ code: "IND" }, { code: "OMA" }];
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const oman = Array.from({ length: 20000 }, () => drawSquad(pool, random)).filter((s) => s.code === "OMA").length / 20000;
+  assert.ok(Math.abs(oman - 0.2) < 0.015, String(oman));
 });
 
 test("the overseas count only counts overseas picks", () => {

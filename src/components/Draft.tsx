@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CLUB, NAME, OVERSEAS_MAX, seasonLabel, SQUADS as squads } from "../game/league";
 import { openSlots, overseas, teamRatings } from "../game/team";
 import { teamArt, teamIcon } from "../game/flags";
-import { teamColours } from "../game/teams";
+import { drawSquad, teamColours } from "../game/teams";
 import type { Difficulty, Pick, Player, Squad, XI } from "../game/types";
 import { land, tick } from "../game/sound";
 import { ratingClass } from "../game/verdict";
@@ -43,7 +43,7 @@ export function Draft({ difficulty, onSimulate, onHome, onRestart }: { difficult
 
   const spin = () => {
     const pool = squads.filter((s) => s !== squad && s.players.some(available));
-    const target = pool[Math.floor(Math.random() * pool.length)];
+    const target = drawSquad(pool, Math.random);
     const other = (not: Squad) => {
       const rest = squads.filter((s) => s.team !== not.team && s.team !== target.team);
       return rest[Math.floor(Math.random() * rest.length)];
