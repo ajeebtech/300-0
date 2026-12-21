@@ -13,7 +13,7 @@ npm run dev
 
 ## Deploy
 
-The game is a static Vite build served by a Cloudflare Worker with static assets (`wrangler.jsonc`, worker `300-0`). Unknown paths such as `/cpl` fall back to `index.html`.
+The game is a static Vite build served by a Cloudflare Worker with static assets (`wrangler.jsonc`, worker `the-chase-300`). Unknown paths such as `/cpl` fall back to `index.html`.
 
 ```
 npm run preview   # build, then serve dist/ on workerd at http://localhost:8787
