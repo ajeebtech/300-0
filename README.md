@@ -11,6 +11,17 @@ npm run dev
 
 `npm run build` writes a static site to `dist/`. `npm test` runs the game-engine tests and `npm run calibrate` prints how often flat and bot-drafted XIs win.
 
+## Deploy
+
+The game is a static Vite build served by a Cloudflare Worker with static assets (`wrangler.jsonc`, worker `300-0`). Unknown paths such as `/cpl` fall back to `index.html`.
+
+```
+npm run preview   # build, then serve dist/ on workerd at http://localhost:8787
+npm run deploy    # build, then wrangler deploy
+```
+
+With Workers Builds, use `npm run build` as the build command and `npx wrangler deploy` as the deploy command. No bindings, secrets or environment variables are needed.
+
 ## How a chase is decided
 
 Each player carries three ratings on a 1 to 99 scale.
