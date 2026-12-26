@@ -11,13 +11,20 @@ const LADDER: Record<Department, number[]> = {
 /**
  * How far each edition's grades sit below the ladder above. The pools differ in depth, so
  * each is lowered until a careful drafter clears the bar for 300 about one draft in fifteen.
+ * The IPL keeps the full bowling ladder, so two aces cannot carry two ordinary bowlers to
+ * World Class, which makes its bar about one draft in thirty.
  */
-const DROP = { wc: 1.5, ipl: 0.75, bbl: 1, cpl: 0.5 };
+const DROP: Record<"wc" | "ipl" | "bbl" | "cpl", Record<Department, number>> = {
+  wc: { bat: 1.5, pow: 1.5, bwl: 1.5 },
+  ipl: { bat: 0.75, pow: 1.75, bwl: 0 },
+  bbl: { bat: 1.25, pow: 1.25, bwl: 1 },
+  cpl: { bat: 0.75, pow: 0.75, bwl: 0.5 },
+};
 
 /** The cutoffs for each grade in the edition being played, from Legendary down. */
 const STEPS = { ...LADDER };
 export const setLadder = (edition: keyof typeof DROP) =>
-  (["bat", "pow", "bwl"] as const).forEach((d) => (STEPS[d] = LADDER[d].map((mark) => mark - DROP[edition])));
+  (["bat", "pow", "bwl"] as const).forEach((d) => (STEPS[d] = LADDER[d].map((mark) => mark - DROP[edition][d])));
 const GRADES = [
   ["LEGENDARY", "#FFD23F"],
   ["WORLD CLASS", "#B57BFF"],

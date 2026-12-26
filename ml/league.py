@@ -44,11 +44,20 @@ class League:
     # A season is a full league table, so the season itself carries most of each card
     # rather than being blended back towards a player's usual level.
     season_weight: float = 10.0
-    # BAT is log(average) + 0.5 log(strike rate): runs per dismissal, with credit for how
-    # fast they come, so a big hitter is no longer rated as a poor batter.
-    runs_weight: float = 1.5
+    # BAT is log(average) + 2 log(strike rate): runs per dismissal, with more credit for how
+    # fast they come, so a batter who is hard to get out but slow is not rated an elite one.
+    runs_weight: float = 3.0
+    # Nobody is projected to be out less than once in 50 balls, so a run of not outs is not
+    # read as a batter who cannot be dismissed.
+    out_floor: float = 0.02
+    # A batter needs 150 balls in the season to carry a high BAT on his own numbers; below
+    # that, anything above 80 is scaled back in proportion, as it is for bowlers.
+    full_season_balls: float = 150
     # Every BAT rating gets up to this many points, tapering to nothing at 99.
     bat_lift: float = 4
+    # BWL is a quarter economy and the rest runs per wicket, so tidy overs without wickets
+    # are not a high rating.
+    economy_weight: float = 0.25
     # A bowler needs a season's worth of overs (six full games) to carry a high BWL on his
     # own numbers; below that, anything above the 80 a typical frontline bowler gets is
     # scaled back in proportion, so a few good overs in a strong attack are not a 90.
@@ -124,8 +133,10 @@ def fit(lg):
         cards += ratings.fit_edition(balls, appearances, season, start, end, best)
         print("fitted", season, flush=True)
     means = {t: float(balls.loc[balls["faced"] if t in ratings.BAT_TARGETS else slice(None), t].mean()) for t in ratings.BAT_TARGETS + ratings.BOWL_TARGETS}
-    cards = ratings.rate(pd.DataFrame(cards), means, lg.runs_weight)
+    cards = ratings.rate(pd.DataFrame(cards), means, lg.runs_weight, lg.out_floor, lg.economy_weight)
     cards["bat"] = np.minimum(99, np.round(cards["bat"] + lg.bat_lift * ((99 - cards["bat"]) / 19).clip(0, 1))).astype(int)
+    reliability = (cards["cup_balls"] / lg.full_season_balls).clip(upper=1)
+    cards["bat"] = np.where(cards["bat"] > 80, np.round(80 + (cards["bat"] - 80) * reliability), cards["bat"]).astype(int)
     reliability = (cards["cup_bowled"] / 6 / lg.full_season_overs).clip(upper=1)
     cards["bwl"] = np.where(cards["bwl"] > 80, np.round(80 + (cards["bwl"] - 80) * reliability), cards["bwl"]).astype(int)
     cards.to_csv(lg.data / "cards.csv", index=False)
