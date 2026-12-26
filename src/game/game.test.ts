@@ -5,7 +5,7 @@ import cplSquadsJson from "../data/cpl/squads.json";
 import iplSquadsJson from "../data/ipl/squads.json";
 import squadsJson from "../data/squads.json";
 import { buildFeed } from "./feed";
-import { chaseable, setLadder } from "./grades";
+import { chaseable, grade, setLadder } from "./grades";
 import { BALLS, simulate, TARGET } from "./sim";
 import { openSlots, overseas, teamRatings } from "./team";
 import { drawSquad } from "./teams";
@@ -174,3 +174,19 @@ test("the overseas count only counts overseas picks", () => {
   assert.equal(overseas(xi), 2);
 });
 
+test("a few unbeaten IPL innings are not an elite batting card, and two aces are not a world-class attack", () => {
+  const pick = (id: string, n: string): Pick => {
+    const squad = iplSquads.find((s) => s.id === id)!;
+    return { ...squad.players.find((p) => p.n === n)!, team: squad.team, code: squad.code, year: squad.year };
+  };
+  const gurkeerat = pick("rcb2020", "Gurkeerat Mann");
+  assert.ok(gurkeerat.b < 85, `Gurkeerat Mann 2020 is rated ${gurkeerat.b}`);
+  const xi = [
+    pick("rcb2011", "Chris Gayle"), pick("kkr2024", "Sunil Narine"), pick("srh2026", "Abhishek Sharma"), pick("mi2013", "Glenn Maxwell"),
+    gurkeerat, pick("kkr2015", "Andre Russell"), pick("rcb2022", "Dinesh Karthik"), pick("srh2023", "Vivrant Sharma"),
+    pick("pwi2012", "Bhuvneshwar Kumar"), pick("lsg2022", "Mohsin Khan"), pick("csk2010", "Shadab Jakati"),
+  ];
+  setLadder("ipl");
+  assert.equal(grade("bwl", teamRatings(xi).bwl).label, "ELITE");
+  assert.equal(chaseable(teamRatings(xi)), false);
+});

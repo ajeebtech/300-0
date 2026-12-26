@@ -216,11 +216,11 @@ def zscore(values, reference):
     return (values - values[reference].mean()) / values[reference].std()
 
 
-def rate(cards, means, runs_weight=0.5):
+def rate(cards, means, runs_weight=0.5, out_floor=0.012, economy_weight=0.5):
     batters = (cards["position"] <= 7.5).to_numpy()
     bowlers = (cards["overs_per_match"] >= 2.5).to_numpy()
     runs = (means["runs_bat"] + cards["e_run"]).clip(lower=0.3)
-    outs = (means["out_striker"] + cards["e_out"]).clip(lower=0.012)
+    outs = (means["out_striker"] + cards["e_out"]).clip(lower=out_floor)
     cards["proj_sr"] = 100 * runs
     cards["proj_avg"] = runs / outs
     survival = runs_weight * np.log(runs) - np.log(outs)
@@ -229,7 +229,7 @@ def rate(cards, means, runs_weight=0.5):
     wickets = (means["bowler_wicket"] + cards["e_wkt"]).clip(lower=0.01)
     cards["proj_econ"] = 6 * conceded
     cards["proj_bowl_avg"] = conceded / wickets
-    attack = 0.5 * zscore(-conceded, bowlers) + 0.5 * zscore(-np.log(conceded / wickets), bowlers)
+    attack = economy_weight * zscore(-conceded, bowlers) + (1 - economy_weight) * zscore(-np.log(conceded / wickets), bowlers)
     curve = lambda z: np.interp(z, CURVE_Z, CURVE_RATING)
     cards["bat"] = np.round(curve(zscore(survival, batters))).astype(int)
     cards["pow"] = np.round(curve(zscore(power, batters))).astype(int)

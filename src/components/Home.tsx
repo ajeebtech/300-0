@@ -198,7 +198,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
               <small>BAT</small>
               <h3>{CLUB ? "Batting" : "Survival"}</h3>
               <p>
-                {CLUB ? "Runs per dismissal, with credit for how fast they come." : "How long he stays in."} Only the seven you place at one to seven count towards
+                {CLUB ? "Runs per dismissal and how fast they come, scaled back for a batter who faced few balls." : "How long he stays in."} Only the seven you place at one to seven count towards
                 your Batting.
               </p>
             </div>
@@ -283,7 +283,7 @@ export function Home({ difficulty, onDifficulty, onDraft }: { difficulty: Diffic
             <summary>Can you actually chase 300?</summary>
             <p>
               Yes, and the bar is fixed. Get two departments to Legendary and the third to World Class, with at least three real bowlers, and the chase is yours. Anything less falls
-              short. A bot that always takes the best card on offer clears that bar about one draft in fifteen.
+              short. A bot that always takes the best card on offer clears that bar about one draft in {LEAGUE === "ipl" ? "thirty" : "fifteen"}.
             </p>
           </details>
           <details>
